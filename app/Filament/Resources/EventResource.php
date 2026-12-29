@@ -62,12 +62,12 @@ class EventResource extends Resource
                 Tables\Columns\ImageColumn::make('image')->label('')->square()->size(48),
                 Tables\Columns\TextColumn::make('title')->searchable()->sortable()->weight('semibold')->description(fn (Event $record) => $record->venue),
                 Tables\Columns\TextColumn::make('start_date')->label('Starts')->date('j M Y')->sortable(),
-                Tables\Columns\TextColumn::make('end_date')->label('Ends')->date('j M Y')->sortable()->toggleable(),
+                Tables\Columns\TextColumn::make('end_date')->visibleFrom('sm')->label('Ends')->date('j M Y')->sortable()->toggleable(),
                 Tables\Columns\TextColumn::make('status')
                     ->badge()
                     ->state(fn (Event $record) => $record->end_date >= Site::now()->toDateString() ? 'Upcoming' : 'Past')
                     ->color(fn (string $state) => $state === 'Upcoming' ? 'success' : 'gray'),
-                Tables\Columns\TextColumn::make('attending_count')
+                Tables\Columns\TextColumn::make('attending_count')->visibleFrom('sm')
                     ->label('Attending')
                     ->counts(['registrations as attending_count' => fn ($query) => $query->where('attending', true)])
                     ->alignEnd()

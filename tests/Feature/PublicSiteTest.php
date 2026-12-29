@@ -124,6 +124,38 @@ class PublicSiteTest extends TestCase
             ->assertHasErrors('data.first_name');
     }
 
+    public function test_home_shows_the_tithi_and_moon_times(): void
+    {
+        $this->travelTo('2026-12-29 14:00:00');
+
+        $this->get('/')->assertOk()
+            ->assertSee('पौष कृष्ण सप्तमी')
+            ->assertSee('30 दिसम्बर, 12:37 दोपहर तक, फिर अष्टमी')
+            ->assertSee('विक्रम संवत 2083')
+            ->assertSeeInOrder(['चंद्रोदय', '11:46 रात्रि', 'चंद्रास्त, 30 दिसम्बर', '11:57 प्रातः']);
+    }
+
+    public function test_home_shows_daytime_timings(): void
+    {
+        $this->travelTo('2026-12-29 06:00:00'); // Tuesday: Rahu Kaal is the seventh eighth of the day
+        $this->get('/')->assertSeeInOrder(['विक्रम संवत 2083', 'दिनमान', '10 घंटे', 'अभिजित मुहूर्त', 'दोपहर', 'राहु काल', '3:18 दोपहर – 4:37 सायं']);
+
+        $this->travelTo('2026-12-30 06:00:00');
+        $this->get('/')->assertSee('बुधवार को नहीं');
+    }
+
+    public function test_festival_page_lists_and_filters(): void
+    {
+        $this->travelTo('2026-12-29 14:00:00');
+
+        $this->get('/festivals')->assertOk()
+            ->assertSeeInOrder(['5 दिन बाद', 'सफला एकादशी', 'मकर संक्रांति', 'महाशिवरात्रि', 'दीपावली']);
+        $this->get('/festivals?type=festival')->assertOk()->assertSee('राम नवमी')->assertDontSee('प्रदोष व्रत');
+        $this->get('/festivals?type=vrat')->assertOk()->assertSee('निर्जला एकादशी')->assertDontSee('राम नवमी');
+        $this->get('/festivals?type[]=x')->assertOk();
+        $this->get('/')->assertSee('3 जनवरी: <b>सफला एकादशी</b>', false);
+    }
+
     public function test_chatbot_shows_only_when_configured(): void
     {
         config(['samaj.chatbot_id' => null]);

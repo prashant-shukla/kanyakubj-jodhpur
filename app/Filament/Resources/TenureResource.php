@@ -44,7 +44,7 @@ class TenureResource extends Resource
         return $table
             ->columns([
                 Tables\Columns\TextColumn::make('title')->searchable()->sortable()->weight('semibold')->description(fn (Tenure $record) => $record->description),
-                Tables\Columns\TextColumn::make('committee_members_count')->label('Members')->counts('committeeMembers')->alignEnd(),
+                Tables\Columns\TextColumn::make('committee_members_count')->visibleFrom('sm')->label('Members')->counts('committeeMembers')->alignEnd(),
                 Tables\Columns\ToggleColumn::make('status')->label('On website'),
             ])
             ->defaultSort('title', 'desc')

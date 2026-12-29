@@ -49,7 +49,7 @@ class EventRegistrationResource extends Resource
                 Tables\Columns\TextColumn::make('mobile')->searchable()->copyable()->copyMessage('Number copied'),
                 Tables\Columns\TextColumn::make('event.title')->label('Event')->placeholder('Not recorded')->sortable()->wrap(),
                 Tables\Columns\IconColumn::make('attending')->boolean()->alignCenter(),
-                Tables\Columns\TextColumn::make('comments')->limit(40)->tooltip(fn (EventRegistration $record) => $record->comments)->placeholder('None')->toggleable(),
+                Tables\Columns\TextColumn::make('comments')->visibleFrom('sm')->limit(40)->tooltip(fn (EventRegistration $record) => $record->comments)->placeholder('None')->toggleable(),
                 Tables\Columns\TextColumn::make('created_at')->label('Received')->since()->sortable(),
             ])
             ->defaultSort('created_at', 'desc')

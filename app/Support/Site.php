@@ -107,6 +107,24 @@ class Site
         return Carbon::parse($time)->format(setting('time.time_format') === '24-hour' ? 'H:i' : 'g:i A');
     }
 
+    /** Clock time with the Hindi part of the day. Adds the date when it is not today, unless told not to. */
+    public static function clock(?CarbonInterface $time, bool $withDate = true): string
+    {
+        if (! $time) {
+            return '–';
+        }
+
+        $part = match (true) {
+            $time->hour < 4, $time->hour >= 20 => 'रात्रि',
+            $time->hour < 12 => 'प्रातः',
+            $time->hour < 16 => 'दोपहर',
+            default => 'सायं',
+        };
+        $date = ! $withDate || $time->isSameDay(self::now()) ? '' : $time->translatedFormat('j F').', ';
+
+        return $date.$time->format('g:i').' '.$part;
+    }
+
     /**
      * Sunrise and sunset for Jodhpur, calculated locally (no third-party API).
      *
@@ -121,5 +139,35 @@ class Site
         $progress = ($now->timestamp - $info['sunrise']) / max(1, $info['sunset'] - $info['sunrise']);
 
         return ['sunrise' => $sunrise, 'sunset' => $sunset, 'progress' => max(0, min(1, $progress))];
+    }
+
+    /**
+     * Day length, Abhijit muhurta and Rahu Kaal, all measured from the day's sunrise and sunset.
+     *
+     * @return array{length: string, abhijit: ?string, rahu: string}
+     */
+    public static function daytime(CarbonInterface $sunrise, CarbonInterface $sunset): array
+    {
+        $seconds = $sunset->timestamp - $sunrise->timestamp;
+        $minutes = intdiv($seconds, 60);
+        $at = fn (float $share) => $sunrise->copy()->addSeconds((int) round($seconds * $share));
+        // Which eighth of the day is Rahu Kaal, Sunday first
+        $eighth = [8, 2, 7, 5, 6, 4, 3][$sunrise->dayOfWeek];
+
+        return [
+            'length' => intdiv($minutes, 60).' घंटे '.($minutes % 60).' मिनट',
+            // The middle one of the day's 15 muhurtas; by tradition not used on Wednesday
+            'abhijit' => $sunrise->isWednesday() ? null : self::span($at(7 / 15), $at(8 / 15)),
+            'rahu' => self::span($at(($eighth - 1) / 8), $at($eighth / 8)),
+        ];
+    }
+
+    /** "12:19 – 1:01 दोपहर", naming the part of the day once when both ends share it. */
+    private static function span(CarbonInterface $from, CarbonInterface $to): string
+    {
+        [$start, $end] = [self::clock($from, false), self::clock($to, false)];
+        [$time, $part] = explode(' ', $start);
+
+        return (str_ends_with($end, $part) ? $time : $start).' – '.$end;
     }
 }

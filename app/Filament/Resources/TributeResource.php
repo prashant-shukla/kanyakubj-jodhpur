@@ -58,9 +58,9 @@ class TributeResource extends Resource
             ->columns([
                 Tables\Columns\ImageColumn::make('image')->label('')->circular()->size(44),
                 Tables\Columns\TextColumn::make('name')->searchable()->sortable()->weight('semibold')->description(fn (Tribute $record) => str($record->description)->limit(70)),
-                Tables\Columns\TextColumn::make('d_o_b')->label('Born')->date('j M Y')->placeholder('Unknown')->sortable(),
+                Tables\Columns\TextColumn::make('d_o_b')->visibleFrom('sm')->label('Born')->date('j M Y')->placeholder('Unknown')->sortable(),
                 Tables\Columns\TextColumn::make('d_o_d')->label('Passed')->date('j M Y')->sortable(),
-                Tables\Columns\TextColumn::make('created_at')->label('Submitted')->since()->sortable(),
+                Tables\Columns\TextColumn::make('created_at')->visibleFrom('sm')->label('Submitted')->since()->sortable(),
                 Tables\Columns\ToggleColumn::make('is_approved')->label('Approved'),
             ])
             ->defaultSort('created_at', 'desc')

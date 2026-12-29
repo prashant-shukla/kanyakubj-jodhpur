@@ -55,8 +55,8 @@ class DocumentMediaResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('title')->searchable()->sortable()->weight('semibold'),
                 Tables\Columns\TextColumn::make('documentCategory.name')->label('Category')->badge()->color('gray')->searchable()->sortable(),
-                Tables\Columns\TextColumn::make('file_type')->label('Type')->formatStateUsing(fn (?string $state) => strtoupper((string) $state)),
-                Tables\Columns\TextColumn::make('updated_at')->label('Updated')->since()->sortable(),
+                Tables\Columns\TextColumn::make('file_type')->visibleFrom('sm')->label('Type')->formatStateUsing(fn (?string $state) => strtoupper((string) $state)),
+                Tables\Columns\TextColumn::make('updated_at')->visibleFrom('sm')->label('Updated')->since()->sortable(),
             ])
             ->defaultSort('updated_at', 'desc')
             ->filters([

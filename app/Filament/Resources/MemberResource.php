@@ -107,9 +107,9 @@ class MemberResource extends Resource
                     ->weight('semibold')
                     ->description(fn (Member $record) => $record->occupation),
                 Tables\Columns\TextColumn::make('mobile')->searchable()->copyable()->copyMessage('Number copied'),
-                Tables\Columns\TextColumn::make('gotra_label')->label('Gotra')->sortable(['gotra']),
-                Tables\Columns\TextColumn::make('family_count')->label('Family')->state(fn (Member $record) => count($record->other_members ?? []))->alignEnd(),
-                Tables\Columns\TextColumn::make('created_at')->label('Applied')->since()->sortable(),
+                Tables\Columns\TextColumn::make('gotra_label')->visibleFrom('sm')->label('Gotra')->sortable(['gotra']),
+                Tables\Columns\TextColumn::make('family_count')->visibleFrom('sm')->label('Family')->state(fn (Member $record) => count($record->other_members ?? []))->alignEnd(),
+                Tables\Columns\TextColumn::make('created_at')->visibleFrom('sm')->label('Applied')->since()->sortable(),
                 Tables\Columns\ToggleColumn::make('is_active')->label('Approved'),
             ])
             ->defaultSort('created_at', 'desc')

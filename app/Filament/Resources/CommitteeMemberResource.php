@@ -53,7 +53,7 @@ class CommitteeMemberResource extends Resource
     {
         return $table
             ->columns([
-                Tables\Columns\TextColumn::make('order_number')->label('#')->sortable(),
+                Tables\Columns\TextColumn::make('order_number')->visibleFrom('sm')->label('#')->sortable(),
                 Tables\Columns\ImageColumn::make('image')->label('')->circular()->size(44),
                 Tables\Columns\TextColumn::make('name')->searchable()->sortable()->weight('semibold')->description(fn (CommitteeMember $record) => $record->position),
                 Tables\Columns\TextColumn::make('tenure.title')->label('Tenure')->badge()->color('gray')->sortable(),

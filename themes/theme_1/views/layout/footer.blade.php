@@ -13,7 +13,7 @@
             <div>
                 <h2>महत्वपूर्ण लिंक</h2>
                 <ul class="links">
-                    @foreach (['/' => 'मुखपृष्ठ', 'about' => 'परिचय', 'events' => 'कार्यक्रम', 'members' => 'कार्यकारिणी', 'members-details' => 'सदस्य सूची', 'gallery' => 'गैलरी', 'achievers' => 'गौरव पल', 'tribute' => 'श्रद्धांजलि', 'download' => 'डाउनलोड', 'contact' => 'संपर्क'] as $path => $label)
+                    @foreach (['/' => 'मुखपृष्ठ', 'about' => 'परिचय', 'events' => 'कार्यक्रम', 'festivals' => 'व्रत-त्योहार', 'members' => 'कार्यकारिणी', 'members-details' => 'सदस्य सूची', 'gallery' => 'गैलरी', 'achievers' => 'गौरव पल', 'tribute' => 'श्रद्धांजलि', 'download' => 'डाउनलोड', 'contact' => 'संपर्क'] as $path => $label)
                         <li><a href="{{ url($path) }}">{{ $label }}</a></li>
                     @endforeach
                 </ul>

@@ -52,8 +52,8 @@ class GalleryResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('event.title')->label('Event')->searchable()->sortable()->weight('semibold'),
                 Tables\Columns\ImageColumn::make('images')->label('Photos')->square()->size(48)->stacked()->limit(5)->limitedRemainingText(),
-                Tables\Columns\TextColumn::make('photo_count')->label('Count')->state(fn (Gallery $record) => count($record->images ?? []))->alignEnd(),
-                Tables\Columns\TextColumn::make('created_at')->label('Added')->date('j M Y')->sortable(),
+                Tables\Columns\TextColumn::make('photo_count')->visibleFrom('sm')->label('Count')->state(fn (Gallery $record) => count($record->images ?? []))->alignEnd(),
+                Tables\Columns\TextColumn::make('created_at')->visibleFrom('sm')->label('Added')->date('j M Y')->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->actions([

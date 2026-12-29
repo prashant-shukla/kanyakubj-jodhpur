@@ -45,8 +45,8 @@ class DocumentCategoryResource extends Resource
             ->columns([
                 Tables\Columns\ImageColumn::make('thumb')->label('')->square()->size(48),
                 Tables\Columns\TextColumn::make('name')->searchable()->sortable()->weight('semibold')->description(fn (DocumentCategory $record) => "/download/{$record->slug}"),
-                Tables\Columns\TextColumn::make('documents_count')->label('Documents')->counts('documents')->alignEnd()->sortable(),
-                Tables\Columns\TextColumn::make('updated_at')->label('Updated')->since()->sortable(),
+                Tables\Columns\TextColumn::make('documents_count')->visibleFrom('sm')->label('Documents')->counts('documents')->alignEnd()->sortable(),
+                Tables\Columns\TextColumn::make('updated_at')->visibleFrom('sm')->label('Updated')->since()->sortable(),
             ])
             ->defaultSort('name')
             ->actions([

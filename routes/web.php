@@ -5,6 +5,7 @@ use App\Http\Controllers\AchieverController;
 use App\Http\Controllers\ContactController;
 use App\Http\Controllers\EventController;
 use App\Http\Controllers\EventRegistrationController;
+use App\Http\Controllers\FestivalController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MemberController;
@@ -19,6 +20,7 @@ Route::middleware(UseHindi::class)->group(function () {
     // Events
     Route::get('/events', [EventController::class, 'index']);
     Route::redirect('/event/register', '/events');
+    Route::get('/festivals', [FestivalController::class, 'index']);
 
     // Members
     Route::get('/members', [MemberController::class, 'index']);

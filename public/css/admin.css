@@ -37,3 +37,30 @@ a.fi-wi-stats-overview-stat:hover { box-shadow: 0 0 0 2px var(--kk-gold); }
 .fi-simple-main .kk-brand { font-size: 1.2rem; }
 .fi-simple-main .kk-brand img { height: 3.75rem; width: 3.75rem; }
 @media (max-width: 640px) { .fi-simple-main { margin: 1rem; width: calc(100% - 2rem); border-radius: 10px; } }
+
+/* Phones and tablets: long titles wrap, and iOS does not zoom in when a field is tapped */
+.fi-header-heading { overflow-wrap: anywhere; }
+@media (pointer: coarse) { .fi-input, .fi-select-input, .fi-fo-textarea textarea { font-size: 1rem !important; } }
+
+/* Lists up to small laptops: text wraps instead of pushing the buttons off screen */
+@media (max-width: 1279px) {
+    .fi-ta-table .fi-ta-text, .fi-ta-table .fi-ta-text * { white-space: normal; overflow-wrap: anywhere; }
+    .fi-ta-table .fi-ta-text .fi-badge { max-width: 100%; }
+    .fi-ta-table :is(.fi-table-cell-mobile, .fi-table-cell-phone-number, .fi-table-cell-start-date) .fi-ta-text * { white-space: nowrap; }
+}
+/* On phones each row becomes a card: photo and name on top, then details and buttons */
+@media (max-width: 639px) {
+    .fi-ta-table, .fi-ta-table tbody { display: block; }
+    .fi-ta-table thead { display: none; }
+    .fi-ta-table .fi-ta-row { display: flex; flex-wrap: wrap; align-items: center; padding: .5rem .75rem; }
+    .fi-ta-table .fi-ta-row > td:not(.hidden) { display: block; padding: 0; max-width: 100%; }
+    .fi-ta-table .fi-ta-row > td .fi-ta-text { padding: .375rem .5rem; }
+    .fi-ta-table .fi-ta-row > td:has(.fi-ta-record-checkbox) { flex: none; width: 2rem; }
+    .fi-ta-table .fi-ta-row > td:has(.fi-ta-record-checkbox) > * { padding: .5rem .25rem; }
+    .fi-ta-table .fi-ta-row > td .fi-ta-image { padding: .375rem .25rem; }
+    .fi-ta-table .fi-ta-row > td:is(.fi-table-cell-full-name, .fi-table-cell-fullname, .fi-table-cell-name, .fi-table-cell-title, .fi-table-cell-quote, .fi-table-cell-event\.title) { flex: 1 1 9rem; min-width: 0; }
+    .fi-ta-table .fi-ta-row > td.fi-table-cell-subject { flex: 1 1 100%; }
+    .fi-ta-table .fi-ta-row > td:has(.fi-ta-actions) { margin-left: auto; padding: .5rem; }
+    .fi-ta-table .fi-ta-row > td:is(.fi-table-cell-is-active, .fi-table-cell-is-approved):not(.hidden) { display: flex; align-items: center; padding-left: .5rem; }
+    .fi-ta-table .fi-ta-row > td:is(.fi-table-cell-is-active, .fi-table-cell-is-approved)::before { content: "Approved"; font-size: .875rem; }
+}

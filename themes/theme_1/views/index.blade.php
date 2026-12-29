@@ -28,27 +28,37 @@
     <section class="today" aria-label="आज">
         <div class="sun">
             <h2>जोधपुर में आज, {{ Site::now()->translatedFormat('l, j F Y') }}</h2>
-            <svg viewBox="0 0 440 150" role="img" aria-label="आकाश में सूर्य की वर्तमान स्थिति">
+            <p>विक्रम संवत {{ App\Support\Panchang::tithi(Site::now())['samvat'] }}</p>
+            @php $daytime = Site::daytime($sun['sunrise'], $sun['sunset']); @endphp
+            <svg viewBox="0 0 440 150" role="img" aria-label="आकाश में सूर्य की वर्तमान स्थिति, दिनमान {{ $daytime['length'] }}">
+                <text x="220" y="82">दिनमान</text>
+                <text x="220" y="112" class="length">{{ $daytime['length'] }}</text>
                 <path d="M20 140A200 120 0 0 1 420 140" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 7" stroke-linecap="round" />
                 <path d="M0 140H440" stroke="currentColor" stroke-width="2" />
                 <circle cx="{{ round($sunX, 1) }}" cy="{{ round($sunY, 1) }}" r="17" fill="var(--primary)" stroke="#fff" stroke-width="4" />
             </svg>
             <dl>
-                <div><dt>सूर्योदय</dt><dd>{{ $sun['sunrise']->format('g:i') }} प्रातः</dd></div>
-                <div><dt>सूर्यास्त</dt><dd>{{ $sun['sunset']->format('g:i') }} सायं</dd></div>
+                <div><dt>सूर्योदय</dt><dd>{{ Site::clock($sun['sunrise']) }}</dd></div>
+                <div><dt>सूर्यास्त</dt><dd>{{ Site::clock($sun['sunset']) }}</dd></div>
+            </dl>
+            <dl class="timings">
+                <div><dt>अभिजित मुहूर्त</dt><dd>{{ $daytime['abhijit'] ?? 'बुधवार को नहीं' }}</dd></div>
+                <div><dt>राहु काल</dt><dd>{{ $daytime['rahu'] }}</dd></div>
             </dl>
         </div>
-        <div class="thought">
-            @if ($quote)
-                <h2>आज का विचार</h2>
-                <blockquote>{{ $quote->quote }}</blockquote>
-                <p>{{ $quote->author }}</p>
-            @else
-                <h2>हमारे मूल्य</h2>
-                <blockquote>धर्म, सेवा और समरसता</blockquote>
-                <p>धार्मिकता, सेवा और एकता के पोषित मूल्य।</p>
-            @endif
-        </div>
+        @include('partials.tithi')
+    </section>
+
+    <section class="thought band tight">
+        @if ($quote)
+            <h2>आज का विचार</h2>
+            <blockquote>{{ $quote->quote }}</blockquote>
+            <p>{{ $quote->author }}</p>
+        @else
+            <h2>हमारे मूल्य</h2>
+            <blockquote>धर्म, सेवा और समरसता</blockquote>
+            <p>धार्मिकता, सेवा और एकता के पोषित मूल्य।</p>
+        @endif
     </section>
 
     @if ($events->isNotEmpty())

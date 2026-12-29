@@ -24,6 +24,9 @@ return [
         'शाखा कोड' => '26001',
     ],
 
+    // NexaChat bot shown on the public pages. Leave empty for no chat.
+    'chatbot_id' => env('NEXACHAT_BOT_ID'),
+
     // Used by AdminUserSeeder. Set both in .env, then run: php artisan db:seed --class=AdminUserSeeder
     'admin' => [
         'name' => env('ADMIN_NAME', 'Admin'),

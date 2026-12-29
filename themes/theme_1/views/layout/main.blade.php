@@ -56,6 +56,9 @@
 
     <script src="{{ asset('theme_1/site.js') }}?v={{ filemtime(public_path('theme_1/site.js')) }}" defer></script>
     @stack('scripts')
+    @if (config('samaj.chatbot_id'))
+        <script src="https://getnexachat.com/widget.js" data-bot="{{ config('samaj.chatbot_id') }}" data-lang="hi" defer></script>
+    @endif
     @if (setting('localization.multi_language'))
         @php $language = setting('localization.default_language') ?: 'hi'; @endphp
         <script>

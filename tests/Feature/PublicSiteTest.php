@@ -124,6 +124,16 @@ class PublicSiteTest extends TestCase
             ->assertHasErrors('data.first_name');
     }
 
+    public function test_chatbot_shows_only_when_configured(): void
+    {
+        config(['samaj.chatbot_id' => null]);
+        $this->get('/')->assertOk()->assertDontSee('getnexachat.com');
+
+        config(['samaj.chatbot_id' => 'test-bot']);
+        $this->get('/')->assertOk()->assertSee('data-bot="test-bot"', false);
+        $this->get('/admin/login')->assertOk()->assertDontSee('getnexachat.com');
+    }
+
     private function member(array $with = []): Member
     {
         return Member::create($with + ['first_name' => 'Ravi', 'last_name' => 'Test', 'dob' => '1980-01-01', 'mobile' => '9111111111', 'gotra' => 'garg']);

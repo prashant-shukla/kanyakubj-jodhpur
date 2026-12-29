@@ -34,7 +34,7 @@ class TenureResource extends Resource
                 ->schema([
                     Forms\Components\TextInput::make('title')->placeholder('2024-2028')->required()->maxLength(255),
                     Forms\Components\Toggle::make('status')->label('Show on website')->default(true)->inline(false),
-                    Forms\Components\Textarea::make('description')->rows(3)->required()->columnSpanFull(),
+                    Forms\Components\Textarea::make('description')->rows(3)->columnSpanFull(),
                 ]),
         ]);
     }

@@ -6,6 +6,7 @@ use App\Filament\Pages\Settings\Settings;
 use App\Filament\Resources\CommitteeMemberResource\Pages\CreateCommitteeMember;
 use App\Filament\Resources\CommitteeMemberResource\Pages\EditCommitteeMember;
 use App\Filament\Resources\MemberResource\Pages\CreateMember;
+use App\Filament\Resources\TenureResource\Pages\EditTenure;
 use App\Filament\Widgets\PendingMembers;
 use App\Models\CommitteeMember;
 use App\Models\Member;
@@ -75,5 +76,18 @@ class AdminPanelTest extends TestCase
         Livewire::test(PendingMembers::class)->callTableAction('approve', Member::sole());
 
         $this->assertTrue(Member::sole()->is_active);
+    }
+
+    public function test_tenure_can_be_saved_without_a_description(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $tenure = Tenure::create(['title' => 'संस्थापक', 'description' => 'Founders', 'status' => true]);
+
+        Livewire::test(EditTenure::class, ['record' => $tenure->id])
+            ->fillForm(['description' => null])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertNull($tenure->fresh()->description);
     }
 }

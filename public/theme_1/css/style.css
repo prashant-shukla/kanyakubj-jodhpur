@@ -221,6 +221,8 @@ h3 { font-size: 1.3rem; line-height: 1.45; }
 .portrait { width: 100%; max-width: 270px; background: var(--secondary); clip-path: url(#jharokha); padding: 7px 7px 0; margin-bottom: 14px; }
 .portrait img, .portrait .initial { clip-path: url(#jharokha); width: 100%; aspect-ratio: 5 / 6; object-fit: cover; background: var(--wash); }
 .portrait .initial { display: grid; place-items: center; font: 400 4rem/1 var(--display); color: var(--accent); }
+.people-rect .portrait { clip-path: none; padding: 7px; }
+.people-rect .portrait img, .people-rect .portrait .initial { clip-path: none; }
 .person p { color: var(--muted); }
 .person .role { color: var(--accent); font-weight: 600; }
 .person .social { display: flex; gap: 6px; margin-top: 6px; }

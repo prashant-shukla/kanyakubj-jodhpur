@@ -3,10 +3,12 @@
 namespace Tests\Feature;
 
 use App\Livewire\MemberForm;
+use App\Models\CommitteeMember;
 use App\Models\ContactUs;
 use App\Models\Event;
 use App\Models\EventRegistration;
 use App\Models\Member;
+use App\Models\Tenure;
 use App\Models\Tribute;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -73,6 +75,17 @@ class PublicSiteTest extends TestCase
         $this->get('/?lang=en')->assertSee('Pausha Krishna Saptami')->assertSee('Until 30 December, 12:37 PM, then Ashtami')
             ->assertSee('3 January: <b>Saphala Ekadashi</b>', false);
         $this->get('/festivals?lang=en')->assertSeeInOrder(['In 5 days', 'Saphala Ekadashi', 'Makar Sankranti', 'Diwali']);
+    }
+
+    public function test_members_page_shows_the_tenure_title_without_the_term_label(): void
+    {
+        $tenure = Tenure::create(['title' => 'संस्थापक', 'status' => true]);
+        CommitteeMember::create(['name' => 'Asha', 'position' => 'सदस्य', 'tenure_id' => $tenure->id, 'order_number' => 1]);
+
+        $this->get('/members')->assertOk()
+            ->assertSee('<h2>संस्थापक</h2>', false)
+            ->assertDontSee('कार्यकाल संस्थापक')
+            ->assertSee('people-rect', false);
     }
 
     public function test_unapproved_members_are_not_public(): void

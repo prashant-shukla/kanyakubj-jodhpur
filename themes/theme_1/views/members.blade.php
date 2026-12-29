@@ -9,7 +9,7 @@
         @if ($tenure)
             <div class="head row">
                 <div>
-                    <h2>{{ __('कार्यकाल') }} {{ $tenure->title }}</h2>
+                    <h2>{{ $tenure->title }}</h2>
                     @if ($tenure->description)<p>{{ $tenure->description }}</p>@endif
                 </div>
                 @if ($tenures->count() > 1)
@@ -26,7 +26,7 @@
         @endif
 
         @if ($members->isNotEmpty())
-            <div class="people">
+            <div class="people people-rect">
                 @foreach ($members as $member)
                     <article class="person">
                         @include('partials.portrait', ['path' => $member->image, 'name' => $member->name])

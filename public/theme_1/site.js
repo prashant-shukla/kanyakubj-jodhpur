@@ -29,6 +29,23 @@
         if (!['light', 'dark'].includes(saved)) paint(e.matches);
     });
 
+    // Text size: every size in the stylesheet follows the root font size
+    const sizes = [90, 100, 110, 120, 130, 140];
+    const steps = $$('[data-text-step]');
+    let size = Math.max(0, sizes.indexOf(parseInt(root.style.fontSize || '100', 10)));
+    const limit = () => steps.forEach((b) => b.setAttribute('aria-disabled', !(size + Number(b.dataset.textStep) in sizes)));
+    limit();
+    steps.forEach((b) => b.addEventListener('click', () => {
+        const next = size + Number(b.dataset.textStep);
+        if (!(next in sizes)) return;
+        size = next;
+        root.style.fontSize = sizes[size] === 100 ? '' : `${sizes[size]}%`;
+        root.classList.toggle('text-big', sizes[size] > 100);
+        limit();
+        document.querySelector('.text-size [role=status]').textContent = `${sizes[size]}%`;
+        try { localStorage.setItem('text-size', sizes[size]); } catch { /* storage blocked: lasts for this page */ }
+    }));
+
     // Dialogs: [data-open="id"] opens, [data-close] or a backdrop click closes
     document.addEventListener('click', (e) => {
         const opener = e.target.closest('[data-open]');

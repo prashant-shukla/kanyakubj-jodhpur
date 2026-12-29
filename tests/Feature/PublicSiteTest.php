@@ -52,6 +52,12 @@ class PublicSiteTest extends TestCase
         $this->withCookie('site_lang', 'en')->get('/contact?lang=hi')->assertSee('संदेश भेजें')->assertCookie('site_lang', 'hi');
     }
 
+    public function test_text_size_buttons_are_labelled(): void
+    {
+        $this->get('/')->assertSee('aria-label="अक्षर बड़े करें"', false);
+        $this->get('/?lang=en')->assertSee('aria-label="Make text smaller"', false)->assertSee('aria-label="Make text larger"', false);
+    }
+
     public function test_english_form_messages(): void
     {
         $this->withCookie('site_lang', 'en')->post('/events', ['mobile' => '12'])

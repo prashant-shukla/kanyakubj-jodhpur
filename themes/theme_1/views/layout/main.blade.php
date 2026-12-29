@@ -23,13 +23,17 @@
     <meta name="theme-color" content="{{ $primary }}">
     <link rel="alternate" hreflang="hi" href="{{ request()->fullUrlWithQuery(['lang' => 'hi']) }}">
     <link rel="alternate" hreflang="en" href="{{ request()->fullUrlWithQuery(['lang' => 'en']) }}">
-    {{-- Before the first paint, so a dark page never flashes white. The admin panel uses the same saved choice. --}}
+    {{-- Before the first paint, so a dark page never flashes white and resized text does not jump. The admin panel uses the same saved choice. --}}
     <script>
         (() => {
-            let saved = null;
-            try { saved = localStorage.getItem('theme'); } catch { /* storage blocked: follow the device */ }
+            let saved = null, size = 100;
+            try { saved = localStorage.getItem('theme'); size = Number(localStorage.getItem('text-size')) || 100; } catch { /* storage blocked: follow the device */ }
             const dark = saved === 'dark' || (saved !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
             document.documentElement.classList.toggle('dark', dark);
+            if (size >= 90 && size <= 140) {
+                document.documentElement.style.fontSize = size === 100 ? '' : size + '%';
+                document.documentElement.classList.toggle('text-big', size > 100);
+            }
         })();
     </script>
     <link rel="icon" href="{{ Site::favicon() }}">

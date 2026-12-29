@@ -26,6 +26,11 @@
             @endif
             @php $other = app()->isLocale('en') ? 'hi' : 'en'; @endphp
             <a class="lang" href="{{ request()->fullUrlWithQuery(['lang' => $other]) }}" lang="{{ $other }}" hreflang="{{ $other }}" translate="no">@svg('heroicon-o-language', 'ico') {{ $other === 'en' ? 'English' : 'हिन्दी' }}</a>
+            <div class="text-size" role="group" aria-label="{{ __('अक्षरों का आकार') }}" translate="no">
+                <button type="button" data-text-step="-1" aria-label="{{ __('अक्षर छोटे करें') }}">A−</button>
+                <button type="button" data-text-step="1" aria-label="{{ __('अक्षर बड़े करें') }}">A+</button>
+                <span class="sr" role="status"></span>
+            </div>
             <button class="theme-btn" type="button" data-theme-toggle aria-pressed="false">
                 @svg('heroicon-o-moon', 'ico moon-ico')@svg('heroicon-o-sun', 'ico sun-ico')<span class="sr">{{ __('डार्क मोड') }}</span>
             </button>

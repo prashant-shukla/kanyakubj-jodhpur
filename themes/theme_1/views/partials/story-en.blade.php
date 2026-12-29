@@ -1,0 +1,27 @@
+<h2>The origin of the Kanyakubj Brahmins</h2>
+<p>Lord Brahma had a son named Kush. Kush had four sons, named Kushabh, Kushnabh, Ashrutaraj and Vasu. By the apsara Ghritachi, Kushnabh had one hundred exceedingly beautiful daughters. The wind god Vayu was greatly attracted by the beauty of these fair maidens and wished to marry them. The maidens told Vayu that they were the daughters of a sage and would marry only the man their father advised, and they humbly declined his proposal of marriage. Vayu grew angry and cursed all these beautiful unmarried daughters of Kushnabh to become hunchbacked, or kubja. The hunchbacked daughters of Kushnabh were married to Brahmadatta, the noble king of Kampilya, son of the sage Chuli and the gandharvi Somada. As soon as the great king Brahmadatta touched them, all the maidens were freed from Lord Vayu's curse. They became normal again, their humps disappeared, and they regained their original beauty and charm.</p>
+<p>Brahmadatta's kingdom of Kampilya later became famous as Kanyakubj (because he had married the kubja daughters of Kushnabh). Today it is known as Kannauj. The original Brahmins of this land later came to be known as Kanyakubj Brahmins.</p>
+
+<h2>History of the city of Kanyakubj (Kannauj)</h2>
+<p>The history of the Brahmin community in India begins with the Vedic religion of early Hinduism, which Hindus now often refer to as Sanatana Dharma. Brahmins are the class of teachers, lawmakers, scholars and preachers of dharma in Hinduism. They are said to hold the highest place among the four varnas of Hinduism.</p>
+<p>Historically, Brahmin philosophers and priests have played an important part in defining and giving meaning to the Hindu way of life, and have held the diverse elements of society together against the onslaught of other religious ideas and dogmas, which is a truly difficult task.</p>
+<p>It is a misconception that Brahmins are only priests. Only a subgroup of Brahmins was engaged in priestly duties. Since the Vedic age they have also taken up many other professions, as doctors, writers, poets, landowners, ministers and more. Some parts of India were also ruled by Brahmin kings.</p>
+
+<h2>The qualities of Brahmins</h2>
+<h3>Duties and sanskars</h3>
+<p>The very first living being created by Lord Brahma was known as a Brahmin. A person born of Brahmin parents, and who has received all sixteen sanskars, is also called a Brahmin.</p>
+<h3 style="margin-top:1.2em">Eleven qualities of a Brahmin as defined in the Vedas</h3>
+<ul class="virtues">
+    @foreach (['The capacity to forgive', 'Kindness towards one and all', 'Purity (outer and inner) and a purely vegetarian diet', 'Following the truth', 'Control over all temptations', 'Aversion to sin', 'Always seeking knowledge', 'Educating others', 'Proper knowledge of the Vedas', 'Meditation (reflection or contemplation)', 'Knowledge of the primal Brahman'] as $virtue)
+        <li>{{ $virtue }}</li>
+    @endforeach
+</ul>
+<p>The Brahmin as defined in the Vedas and Puranas is described as the highest of all beings in this universe. In the Shrimad Bhagavad Gita, Lord Krishna says that control of the mind, control of the senses, bearing hardship for the sake of duty, purity (both inner and outer), forgiveness, simplicity of mind and body, faith in God, the scriptures and the world, knowledge of sacred learning, and knowledge of God based on direct experience are the natural duties of a Brahmin. (Chapter 18, verse 42)</p>
+<p>The sandhyas are the roots of the Brahma tree, the four Vedas are its branches and karma its leaves. The roots must therefore always be cared for; that is, the sandhyas are essential for a Brahmin. Lord Brahma has laid down six essential duties for Brahmins: to learn the Vedas and inspire others to do so, to perform yajnas and inspire others to do so, and to receive gifts and give gifts to others.</p>
+
+<h2>The different kinds of Brahmins in India</h2>
+<p>In the beginning there was only one category of Brahmins. Later they were classified by their land (region) as Gaur and Dravid. Each of these has five subcategories of its own (Panch Gaur and Panch Dravid). Over time, 120 categories of Brahmins developed among them.</p>
+<p>Saraswat, Kanyakubj, Gaur, Utkal and Maithil are the five Gaurs, and they live to the north of the Vindhyachal. Punjab is the land of the Saraswats. The land from Kannauj, Ayodhya and Agra to Delhi is that of the Kanyakubjs. Bihar and Bengal are the land of the Maithils. The land between the Gandaki and Kaushiki rivers is called Maithil land. Utkal lies on the other side of the Vindhyachal.</p>
+<p>The five Dravid lands are Karnataka, Maharashtra, Tailang, Dravid and Gurjar.</p>
+<p>Among the Kanyakubjs, all the Brahmins of this region were Kanyakubj, except those of Mathura (Mathur) and Magadh (the Pandas of Gaya).</p>
+<p>Lord Ram of Ayodhya held an Ashwamedha Yajna to be freed from brahma-hatya (the killing of a Brahmin: Ravan, who was a Brahmin by birth). Lord Ram invited all the Brahmins of Aryavarta (who until then were only Kanyakubj). Most of the Brahmins did not think it right to take part in this yajna and accept gifts from someone involved in brahma-hatya, so they did not attend. But some Brahmins went to Ayodhya, took part in the yajna and also accepted the gifts (daan). These Brahmins eventually settled in Ayodhya, on the river Sarayu, and later came to be known as Saryupari Brahmins.</p>

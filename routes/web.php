@@ -10,10 +10,10 @@ use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\TributeController;
-use App\Http\Middleware\UseHindi;
+use App\Http\Middleware\SetSiteLocale;
 use Illuminate\Support\Facades\Route;
 
-Route::middleware(UseHindi::class)->group(function () {
+Route::middleware(SetSiteLocale::class)->group(function () {
     Route::get('/', [HomeController::class, 'index']);
     Route::get('/about', [AboutController::class, 'index']);
 

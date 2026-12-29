@@ -2,15 +2,15 @@
 @section('title', $member->full_name)
 @php
     $details = array_filter([
-        'व्यवसाय' => $member->occupation,
-        'गोत्र' => $member->gotra_label,
-        'अस्पद' => $member->aspad,
+        __('व्यवसाय') => $member->occupation,
+        __('गोत्र') => App\Support\Site::label($member->gotra_label),
+        __('अस्पद') => $member->aspad,
     ]);
 @endphp
 
 @section('main-section')
     <section class="band">
-        <p style="margin-bottom:24px"><a class="link" href="{{ url('members-details') }}">@svg('heroicon-o-arrow-left', 'ico') सदस्य सूची</a></p>
+        <p style="margin-bottom:24px"><a class="link" href="{{ url('members-details') }}">@svg('heroicon-o-arrow-left', 'ico') {{ __('सदस्य सूची') }}</a></p>
         <div class="split top" style="grid-template-columns:minmax(0,300px) minmax(0,1fr)" id="member">
             @include('partials.portrait', ['path' => $member->avatar, 'name' => $member->full_name])
             <div>

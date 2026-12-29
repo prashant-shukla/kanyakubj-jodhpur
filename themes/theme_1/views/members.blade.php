@@ -1,20 +1,20 @@
 @extends('layout.main')
-@section('title', 'कार्यकारिणी')
+@section('title', __('कार्यकारिणी'))
 @php use App\Support\Site; @endphp
 
 @section('main-section')
-    @include('partials.title', ['heading' => 'कार्यकारिणी सदस्य', 'lead' => 'समाज के कार्यों का नेतृत्व करने वाले पदाधिकारी और सदस्य।', 'image' => 'elder'])
+    @include('partials.title', ['heading' => __('कार्यकारिणी सदस्य'), 'lead' => __('समाज के कार्यों का नेतृत्व करने वाले पदाधिकारी और सदस्य।'), 'image' => 'elder'])
 
     <section class="band">
         @if ($tenure)
             <div class="head row">
                 <div>
-                    <h2>कार्यकाल {{ $tenure->title }}</h2>
+                    <h2>{{ __('कार्यकाल') }} {{ $tenure->title }}</h2>
                     @if ($tenure->description)<p>{{ $tenure->description }}</p>@endif
                 </div>
                 @if ($tenures->count() > 1)
                     <form class="filter" action="{{ url('members') }}">
-                        <label for="tenure">कार्यकाल चुनें</label>
+                        <label for="tenure">{{ __('कार्यकाल चुनें') }}</label>
                         <select class="select" id="tenure" name="tenure" data-submit>
                             @foreach ($tenures as $option)
                                 <option @selected($option->is($tenure))>{{ $option->title }}</option>
@@ -44,7 +44,7 @@
                 @endforeach
             </div>
         @else
-            @include('partials.empty', ['icon' => 'heroicon-o-user-group', 'heading' => 'कार्यकारिणी की सूची जल्द आएगी', 'text' => 'सदस्यता या किसी जानकारी के लिए हमसे संपर्क करें।', 'link' => 'contact', 'label' => 'संपर्क करें'])
+            @include('partials.empty', ['icon' => 'heroicon-o-user-group', 'heading' => __('कार्यकारिणी की सूची जल्द आएगी'), 'text' => __('सदस्यता या किसी जानकारी के लिए हमसे संपर्क करें।'), 'link' => 'contact', 'label' => __('संपर्क करें')])
         @endif
     </section>
 @endsection

@@ -3,6 +3,7 @@
 namespace Tests\Unit;
 
 use App\Support\Festivals;
+use App\Support\Site;
 use Carbon\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -40,5 +41,17 @@ class FestivalsTest extends TestCase
         $found = array_filter(Festivals::between($day->copy()->subDays(5), $day->copy()->addDays(5)), fn (array $row) => $row['name'] === $name);
 
         $this->assertSame([$date], array_values(array_map(fn (array $row) => $row['date']->toDateString(), $found)));
+    }
+
+    /** Three years, so that extra months are covered too. */
+    public function test_everything_has_an_english_name(): void
+    {
+        app()->setLocale('en');
+        $from = Carbon::parse('2028-01-01', 'Asia/Kolkata');
+
+        foreach (Festivals::between($from, $from->copy()->addYears(3)) as $row) {
+            $english = Site::term($row['name']).__($row['note']).Site::term((string) $row['tithi']);
+            $this->assertDoesNotMatchRegularExpression('/[\x{0900}-\x{097F}]/u', $english);
+        }
     }
 }

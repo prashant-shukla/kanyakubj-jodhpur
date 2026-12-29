@@ -6,6 +6,6 @@
     <li>@svg('heroicon-o-clock', 'ico') {{ Site::time($event->start_time) }} – {{ Site::time($event->end_time) }}</li>
     <li>@svg('heroicon-o-map-pin', 'ico') {{ $event->venue }}</li>
     @if ($event->speaker_chief_guest)
-        <li>@svg('heroicon-o-user', 'ico') मुख्य अतिथि: {{ $event->speaker_chief_guest }}</li>
+        <li>@svg('heroicon-o-user', 'ico') {{ __('मुख्य अतिथि') }}: {{ $event->speaker_chief_guest }}</li>
     @endif
 </ul>

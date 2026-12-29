@@ -4,6 +4,7 @@ namespace App\Support;
 
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Str;
 
 /**
  * Site-wide values for the public pages: admin settings with safe fallbacks.
@@ -12,7 +13,21 @@ class Site
 {
     public static function name(): string
     {
-        return setting('community.name') ?: config('samaj.name');
+        return __(setting('community.name') ?: config('samaj.name'));
+    }
+
+    /** A tithi, vrat or festival name. Compound names such as "कार्तिक शुक्ल दशमी" are translated word by word. */
+    public static function term(string $name): string
+    {
+        $whole = __($name);
+
+        return $whole !== $name ? $whole : implode(' ', array_map(fn (string $word) => __($word), explode(' ', $name)));
+    }
+
+    /** On the English site, the English half of a "हिंदी / English" label. */
+    public static function label(?string $label): ?string
+    {
+        return $label !== null && app()->isLocale('en') ? Str::afterLast($label, ' / ') : $label;
     }
 
     public static function logo(): string
@@ -107,14 +122,14 @@ class Site
         return Carbon::parse($time)->format(setting('time.time_format') === '24-hour' ? 'H:i' : 'g:i A');
     }
 
-    /** Clock time with the Hindi part of the day. Adds the date when it is not today, unless told not to. */
+    /** Clock time with the part of the day (AM or PM in English). Adds the date when it is not today, unless told not to. */
     public static function clock(?CarbonInterface $time, bool $withDate = true): string
     {
         if (! $time) {
             return '–';
         }
 
-        $part = match (true) {
+        $part = app()->isLocale('en') ? $time->format('A') : match (true) {
             $time->hour < 4, $time->hour >= 20 => 'रात्रि',
             $time->hour < 12 => 'प्रातः',
             $time->hour < 16 => 'दोपहर',
@@ -155,7 +170,7 @@ class Site
         $eighth = [8, 2, 7, 5, 6, 4, 3][$sunrise->dayOfWeek];
 
         return [
-            'length' => intdiv($minutes, 60).' घंटे '.($minutes % 60).' मिनट',
+            'length' => __(':hours घंटे :minutes मिनट', ['hours' => intdiv($minutes, 60), 'minutes' => $minutes % 60]),
             // The middle one of the day's 15 muhurtas; by tradition not used on Wednesday
             'abhijit' => $sunrise->isWednesday() ? null : self::span($at(7 / 15), $at(8 / 15)),
             'rahu' => self::span($at(($eighth - 1) / 8), $at($eighth / 8)),

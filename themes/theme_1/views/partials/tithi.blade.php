@@ -9,9 +9,9 @@
     $before = $tithi['number'] > 15 ? 180 : 0;
 @endphp
 <div class="night">
-    <h2>वर्तमान तिथि</h2>
+    <h2>{{ __('वर्तमान तिथि') }}</h2>
     <div class="now">
-        <svg class="moon" viewBox="-54 -54 108 108" role="img" aria-label="चंद्रमा का {{ $tithi['lit'] }} प्रतिशत भाग प्रकाशित">
+        <svg class="moon" viewBox="-54 -54 108 108" role="img" aria-label="{{ __('चंद्रमा का :percent प्रतिशत भाग प्रकाशित', ['percent' => $tithi['lit']]) }}">
             <circle r="50" fill="#fff" fill-opacity=".12" />
             <clipPath id="moon-lit"><path d="{{ Panchang::litPath($tithi['angle'], 50) }}" /></clipPath>
             <g clip-path="url(#moon-lit)">
@@ -23,8 +23,8 @@
             </g>
         </svg>
         <div>
-            <p class="name">{{ $tithi['month'] }} {{ $tithi['paksha'] }} {{ $tithi['name'] }}</p>
-            <p>{{ Site::clock($tithi['ends']) }} तक, फिर {{ $tithi['next'] }}</p>
+            <p class="name">{{ Site::term("{$tithi['month']} {$tithi['paksha']} {$tithi['name']}") }}</p>
+            <p>{{ __(':time तक, फिर :next', ['time' => Site::clock($tithi['ends']), 'next' => Site::term($tithi['next'])]) }}</p>
         </div>
     </div>
     {{-- The 15 tithis of this paksha, today's ringed --}}
@@ -38,7 +38,7 @@
         @endfor
     </svg>
     <dl>
-        @foreach (['चंद्रोदय' => $moon['rise'], 'चंद्रास्त' => $moon['set']] as $label => $time)
+        @foreach ([__('चंद्रोदय') => $moon['rise'], __('चंद्रास्त') => $moon['set']] as $label => $time)
             <div>
                 <dt>{{ $label }}{{ $time && ! $time->isSameDay($now) ? ', '.$time->translatedFormat('j F') : '' }}</dt>
                 <dd>{{ Site::clock($time, false) }}</dd>
@@ -46,6 +46,6 @@
         @endforeach
     </dl>
     @if ($next)
-        <a class="coming" href="{{ url('festivals') }}"><span>{{ $next['date']->isSameDay($now) ? 'आज' : $next['date']->translatedFormat('j F') }}: <b>{{ $next['name'] }}</b></span> @svg('heroicon-o-arrow-right', 'ico')<span class="sr">सभी व्रत और त्योहार देखें</span></a>
+        <a class="coming" href="{{ url('festivals') }}"><span>{{ $next['date']->isSameDay($now) ? __('आज') : $next['date']->translatedFormat('j F') }}: <b>{{ Site::term($next['name']) }}</b></span> @svg('heroicon-o-arrow-right', 'ico')<span class="sr">{{ __('सभी व्रत और त्योहार देखें') }}</span></a>
     @endif
 </div>

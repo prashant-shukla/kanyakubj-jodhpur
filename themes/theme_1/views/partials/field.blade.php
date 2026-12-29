@@ -5,7 +5,7 @@
     $required ??= true;
 @endphp
 <div class="{{ $class ?? '' }}">
-    <label for="{{ $id }}">{{ $label }} @unless ($required)<span class="opt">(वैकल्पिक)</span>@endunless</label>
+    <label for="{{ $id }}">{{ $label }} @unless ($required)<span class="opt">{{ __('(वैकल्पिक)') }}</span>@endunless</label>
     @if ($type === 'textarea')
         <textarea id="{{ $id }}" name="{{ $name }}" @required($required) @error($name) aria-invalid="true" aria-describedby="{{ $id }}-err" @enderror>{{ old($name) }}</textarea>
     @else

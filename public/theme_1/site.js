@@ -8,6 +8,27 @@
         menu.setAttribute('aria-expanded', nav.classList.toggle('open'));
     });
 
+    // Dark mode: follows the device until the visitor picks a side
+    const root = document.documentElement;
+    const toggle = document.querySelector('[data-theme-toggle]');
+    const paint = (dark) => {
+        root.classList.toggle('dark', dark);
+        toggle?.setAttribute('aria-pressed', dark);
+    };
+    paint(root.classList.contains('dark'));
+    toggle?.addEventListener('click', () => {
+        const theme = root.classList.contains('dark') ? 'light' : 'dark';
+        paint(theme === 'dark');
+        try { localStorage.setItem('theme', theme); } catch { /* storage blocked: lasts for this page */ }
+        // Keeps the Filament form on /register in step
+        dispatchEvent(new CustomEvent('theme-changed', { detail: theme }));
+    });
+    matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+        let saved = null;
+        try { saved = localStorage.getItem('theme'); } catch { /* storage blocked */ }
+        if (!['light', 'dark'].includes(saved)) paint(e.matches);
+    });
+
     // Dialogs: [data-open="id"] opens, [data-close] or a backdrop click closes
     document.addEventListener('click', (e) => {
         const opener = e.target.closest('[data-open]');
@@ -65,7 +86,7 @@
         try {
             await navigator.clipboard.writeText(b.dataset.copy);
             const label = b.textContent;
-            b.textContent = 'कॉपी हो गया';
+            b.textContent = b.dataset.copied;
             setTimeout(() => { b.textContent = label; }, 1800);
         } catch { /* clipboard blocked: the details are on screen anyway */ }
     }));

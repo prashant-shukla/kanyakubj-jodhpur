@@ -23,7 +23,7 @@ class PublicSiteTest extends TestCase
     {
         return array_map(fn ($path) => [$path], [
             '/', '/about', '/events', '/members', '/members-details', '/gallery', '/achievers',
-            '/tribute', '/contact', '/download', '/register', '/registration-success',
+            '/tribute', '/contact', '/download', '/register', '/registration-success', '/festivals',
         ]);
     }
 
@@ -31,6 +31,42 @@ class PublicSiteTest extends TestCase
     public function test_page_works_with_an_empty_database(string $path): void
     {
         $this->get($path)->assertOk();
+    }
+
+    #[DataProvider('pages')]
+    public function test_english_page_has_no_hindi_left(string $path): void
+    {
+        $html = $this->get("$path?lang=en")->assertOk()->assertSee('<html lang="en">', false)->getContent();
+        $text = str_replace('हिन्दी', '', $html); // the link back to Hindi
+
+        $this->assertSame(0, preg_match('/.{0,80}[\x{0900}-\x{097F}]+.{0,80}/u', $text, $left), $left[0] ?? '');
+    }
+
+    public function test_language_choice_is_remembered(): void
+    {
+        $this->get('/')->assertSee('<html lang="hi">', false);
+        $this->get('/?lang=xx')->assertSee('<html lang="hi">', false)->assertCookieMissing('site_lang');
+        $this->get('/?lang[]=en')->assertOk();
+        $this->get('/?lang=en')->assertCookie('site_lang', 'en');
+        $this->withCookie('site_lang', 'en')->get('/contact')->assertSee('Send a message');
+        $this->withCookie('site_lang', 'en')->get('/contact?lang=hi')->assertSee('संदेश भेजें')->assertCookie('site_lang', 'hi');
+    }
+
+    public function test_english_form_messages(): void
+    {
+        $this->withCookie('site_lang', 'en')->post('/events', ['mobile' => '12'])
+            ->assertSessionHasErrors(['full_name' => 'The full name field is required.', 'mobile' => 'Enter a 10-digit mobile number.']);
+        $this->withCookie('site_lang', 'en')->post('/contact', ['fullname' => 'Asha', 'email' => 'a@example.com', 'subject' => 'Hi', 'message' => 'Hello'])
+            ->assertSessionHas('success', 'We have received your message and will contact you soon.');
+    }
+
+    public function test_english_tithi_and_times(): void
+    {
+        $this->travelTo('2026-12-29 14:00:00');
+
+        $this->get('/?lang=en')->assertSee('Pausha Krishna Saptami')->assertSee('Until 30 December, 12:37 PM, then Ashtami')
+            ->assertSee('3 January: <b>Saphala Ekadashi</b>', false);
+        $this->get('/festivals?lang=en')->assertSeeInOrder(['In 5 days', 'Saphala Ekadashi', 'Makar Sankranti', 'Diwali']);
     }
 
     public function test_unapproved_members_are_not_public(): void

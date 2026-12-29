@@ -35,6 +35,6 @@ class TributeController extends Controller
         // Shown on the site only after an admin approves it.
         Tribute::create([...$validated, 'is_approved' => false]);
 
-        return redirect('/tribute')->with('success', 'आपकी श्रद्धांजलि प्राप्त हुई। समिति की स्वीकृति के बाद यह वेबसाइट पर दिखेगी। धन्यवाद।');
+        return redirect('/tribute')->with('success', __('आपकी श्रद्धांजलि प्राप्त हुई। समिति की स्वीकृति के बाद यह वेबसाइट पर दिखेगी। धन्यवाद।'));
     }
 }

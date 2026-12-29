@@ -43,6 +43,6 @@ class ContactController extends Controller
             report($e);
         }
 
-        return back()->with('success', 'आपका संदेश मिल गया है। हम जल्द ही आपसे संपर्क करेंगे।');
+        return back()->with('success', __('आपका संदेश मिल गया है। हम जल्द ही आपसे संपर्क करेंगे।'));
     }
 }

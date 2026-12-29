@@ -38,7 +38,7 @@ class HomeController extends Controller
         $category = DocumentCategory::where('slug', $slug)->first();
 
         if (! $category) {
-            return redirect()->route('documents')->with('error', 'यह श्रेणी नहीं मिली।');
+            return redirect()->route('documents')->with('error', __('यह श्रेणी नहीं मिली।'));
         }
 
         return view('document', [

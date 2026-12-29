@@ -22,6 +22,6 @@ class EventRegistrationController extends Controller
             'attending' => $validated['attending'] === 'yes',
         ]);
 
-        return redirect('/events')->with('success', 'धन्यवाद! आपका पंजीकरण दर्ज हो गया है।');
+        return redirect('/events')->with('success', __('धन्यवाद! आपका पंजीकरण दर्ज हो गया है।'));
     }
 }

@@ -4,7 +4,7 @@
 
 @section('main-section')
     <section class="band">
-        <p style="margin-bottom:16px"><a class="link" href="{{ route('documents') }}">@svg('heroicon-o-arrow-left', 'ico') सभी डाउनलोड</a></p>
+        <p style="margin-bottom:16px"><a class="link" href="{{ route('documents') }}">@svg('heroicon-o-arrow-left', 'ico') {{ __('सभी डाउनलोड') }}</a></p>
         <h1 style="margin-bottom:28px">{{ $category->name }}</h1>
         @if ($documents->isNotEmpty())
             <ul class="docs">
@@ -17,7 +17,7 @@
                 @endforeach
             </ul>
         @else
-            @include('partials.empty', ['icon' => 'heroicon-o-document-text', 'heading' => 'इस श्रेणी में अभी कोई दस्तावेज़ नहीं है'])
+            @include('partials.empty', ['icon' => 'heroicon-o-document-text', 'heading' => __('इस श्रेणी में अभी कोई दस्तावेज़ नहीं है')])
         @endif
     </section>
 @endsection

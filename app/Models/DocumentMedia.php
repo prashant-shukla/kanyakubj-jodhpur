@@ -1,6 +1,5 @@
 <?php
 
-
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -11,9 +10,9 @@ class DocumentMedia extends Model
     use HasFactory;
 
     protected $fillable = [
-        'document_category_id', 
-        'file_path', 
-        'file_type', 
+        'document_category_id',
+        'file_path',
+        'file_type',
         'title',
     ];
 
@@ -22,4 +21,3 @@ class DocumentMedia extends Model
         return $this->belongsTo(DocumentCategory::class);
     }
 }
-

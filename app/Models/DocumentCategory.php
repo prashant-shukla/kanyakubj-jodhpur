@@ -9,9 +9,9 @@ use Illuminate\Support\Str;
 class DocumentCategory extends Model
 {
     use HasFactory;
+
     protected $fillable = ['name', 'thumb', 'slug'];
 
-  
     public function documents()
     {
         return $this->hasMany(DocumentMedia::class);
@@ -21,12 +21,12 @@ class DocumentCategory extends Model
     {
         static::saving(function ($model) {
             if ($model->isDirty('name')) {
-                $slug = Str::slug($model->name);
+                $slug = Str::slug($model->name) ?: 'documents';
                 // Ensure the slug is unique
                 $originalSlug = $slug;
                 $count = 1;
-                while (self::where('slug', $slug)->exists()) {
-                    $slug = "{$originalSlug}-" . $count++;
+                while (self::where('slug', $slug)->whereKeyNot($model->getKey())->exists()) {
+                    $slug = "{$originalSlug}-".$count++;
                 }
                 $model->slug = $slug;
             }

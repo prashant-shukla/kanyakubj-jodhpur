@@ -11,42 +11,43 @@ use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
-use Filament\Forms\Components\ToggleButtons;
-use Filament\Support\Enums\FontFamily;
-use JaOcero\RadioDeck\Forms\Components\RadioDeck;
 use Outerweb\FilamentSettings\Filament\Pages\Settings as BaseSettings;
-use Spatie\GoogleFonts\Fonts;
 
 class Settings extends BaseSettings
 {
+    protected static ?string $navigationGroup = 'System';
+
+    protected static ?string $navigationIcon = 'heroicon-o-cog-6-tooth';
+
     public function schema(): array|Closure
     {
         return [
             Tabs::make('Settings')
+                ->persistTabInQueryString()
                 ->schema([
-                    Tabs\Tab::make('Community Information')
+                    Tabs\Tab::make('Community')
                         ->schema([
                             TextInput::make('community.name')
                                 ->label('Community Name'),
                             TextInput::make('community.slogan')
                                 ->label('Community Slogan'),
-                            FileUpload::make('community.logo')
+                            FileUpload::make('community.logo')->image()->imageEditor()
                                 ->label('Community Logo'),
-                            FileUpload::make('community.favicon')
+                            FileUpload::make('community.favicon')->acceptedFileTypes(['image/png', 'image/x-icon', 'image/vnd.microsoft.icon'])
                                 ->label('Favicon'),
-                            FileUpload::make('community.payment')
+                            FileUpload::make('community.payment')->image()
                                 ->label('Payment QR Code'),
                             Textarea::make('community.donation_text')
                                 ->label('Donation Description'),
                         ]),
                     Tabs\Tab::make('Contact')
                         ->schema([
-                            TextInput::make('contact.email')
+                            TextInput::make('contact.email')->email()
+                                ->helperText('Messages from the contact form are sent here')
                                 ->label('Email Address'),
                             TextInput::make('contact.phone')
-                                ->label('Phone Number'),
-                            TextInput::make('contact.fax')
-                                ->label('Fax Number'),
+                                ->label('Phone Numbers')
+                                ->helperText('Separate several numbers with commas'),
                             TextInput::make('contact.address.street')
                                 ->label('Street Address'),
                             TextInput::make('contact.address.city')
@@ -58,9 +59,10 @@ class Settings extends BaseSettings
                             TextInput::make('contact.address.country')
                                 ->label('Country'),
                             TextInput::make('contact.google_maps')
-                                ->label('Google Maps Integration'),
+                                ->label('Google Maps embed link')
+                                ->helperText('Google Maps > Share > Embed a map: paste the code or its link'),
                         ]),
-                    Tabs\Tab::make('Time & Date Settings')
+                    Tabs\Tab::make('Date & time')
                         ->schema([
                             Select::make('time.date_format')
                                 ->label('Date Format')
@@ -114,7 +116,6 @@ class Settings extends BaseSettings
                                         'Y-M-d' => now()->format('Y-M-d'),  // 2024-Aug-09
                                     ];
 
-
                                     return $dateFormats;
                                 }),
                             Select::make('time.time_format')
@@ -126,7 +127,7 @@ class Settings extends BaseSettings
                             TextInput::make('time.operating_hours')
                                 ->label('Operating Hours'),
                         ]),
-                    Tabs\Tab::make('Language & Localization')
+                    Tabs\Tab::make('Language')
                         ->schema([
                             Select::make('localization.default_language')
                                 ->label('Default Language')
@@ -134,7 +135,7 @@ class Settings extends BaseSettings
                                     //includedLanguages: 'en,hi,gu,ta,te,bn,kn,ml,mr,pa,or',
                                     'en' => 'English',
                                     'hi' => 'Hindi',
-                                    'gu' => 'Gujrati',
+                                    'gu' => 'Gujarati',
                                     'mr' => 'Marathi',
                                     'ta' => 'Tamil',
                                     'te' => 'Telugu',
@@ -147,7 +148,7 @@ class Settings extends BaseSettings
                             Toggle::make('localization.multi_language')
                                 ->label('Multi-language Support'),
                         ]),
-                    Tabs\Tab::make('Social Media Links')
+                    Tabs\Tab::make('Social')
                         ->schema([
                             TextInput::make('social.facebook')->url()
                                 ->label('Facebook Page URL'),
@@ -160,26 +161,19 @@ class Settings extends BaseSettings
                             TextInput::make('social.whatsapp')->url()
                                 ->label('Whatsapp URL'),
                         ]),
-                    Tabs\Tab::make('Theme Customization')
+                    Tabs\Tab::make('Theme')
                         ->schema([
                             ColorPicker::make('theme.primary_color')
                                 ->label('Primary Color'),
                             ColorPicker::make('theme.secondary_color')
                                 ->label('Secondary Color'),
-                            Select::make('theme.font_family')
-                                ->label('Font Family'),
-                            // Select::make('theme.font_family')
-                            // ->allowHtml()
-                            // ->options(
-                            //     FontFamily::cases(),
-                            // ),
                             Select::make('theme.button_styles')
-                                ->label('Button Styles')->options(["button1" => "style1", "button2" => "style2", "button3" => "style3", "button4" => "style4"]),
+                                ->label('Button Styles')->options(['button1' => 'Slightly rounded', 'button2' => 'Pill', 'button3' => 'Square', 'button4' => 'Rounded']),
                             Select::make('theme.layout_options')
                                 ->label('Header position')
                                 ->options(['sticky-top' => 'Sticky', 'static' => 'Static']),
                         ]),
-                    Tabs\Tab::make('Branding & SEO')
+                    Tabs\Tab::make('Search engines')
                         ->schema([
                             TextInput::make('seo.meta_title')
                                 ->label('Meta Title'),
@@ -187,23 +181,16 @@ class Settings extends BaseSettings
                                 ->label('Meta Description'),
                             TagsInput::make('seo.keywords')
                                 ->label('Keywords'),
-                            TagsInput::make('seo.open_graph_tags')
-                                ->label('Open Graph Tags'),
-                            TextInput::make('seo.google_analytics')
-                                ->label('Google Analytics'),
                         ]),
-                    Tabs\Tab::make('System Maintenance')
+                    Tabs\Tab::make('Maintenance')
                         ->schema([
                             Select::make('maintenance.mode')
                                 ->label('Maintenance Mode')
                                 ->options(['enabled' => 'Enabled', 'disabled' => 'Disabled']),
                             TextInput::make('maintenance.custom_title')
                                 ->label('Maintenance Title'),
-                            TextArea::make('maintenance.custom_message')
+                            Textarea::make('maintenance.custom_message')
                                 ->label('Maintenance Message'),
-                            Select::make('maintenance.automatic_updates')
-                                ->label('Automatic Updates')
-                                ->options(['enabled' => 'Enabled', 'disabled' => 'Disabled']),
                         ]),
                 ]),
         ];

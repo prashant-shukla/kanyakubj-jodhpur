@@ -1,0 +1,17 @@
+@extends('layout.main')
+@section('title', 'सदस्यता आवेदन')
+
+@push('styles')
+    @filamentStyles
+    <link rel="stylesheet" href="{{ asset('css/filament/filament/app.css') }}">
+@endpush
+@push('scripts')
+    @filamentScripts
+@endpush
+
+@section('main-section')
+    @include('partials.title', ['heading' => 'सदस्यता आवेदन पत्र', 'lead' => 'पहले मुखिया की, फिर परिवार के सदस्यों की जानकारी भरें। स्वीकृति के बाद सदस्य सूची में केवल नाम, फ़ोटो, गोत्र, अस्पद और व्यवसाय दिखेंगे।', 'image' => 'elder'])
+    <section class="band wash register">
+        @livewire('member-form')
+    </section>
+@endsection

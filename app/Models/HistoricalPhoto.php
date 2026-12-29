@@ -8,5 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 class HistoricalPhoto extends Model
 {
     use HasFactory;
-    protected $fillable = ['image'];    
+
+    protected $fillable = ['image'];
 }

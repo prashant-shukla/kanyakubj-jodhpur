@@ -8,5 +8,6 @@ use Illuminate\Database\Eloquent\Model;
 class Achiever extends Model
 {
     use HasFactory;
-    protected $fillable = ['image','name','field','description','year'];
+
+    protected $fillable = ['image', 'name', 'field', 'description', 'year'];
 }

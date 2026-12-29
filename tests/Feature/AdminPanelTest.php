@@ -1,0 +1,79 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Filament\Pages\Settings\Settings;
+use App\Filament\Resources\CommitteeMemberResource\Pages\CreateCommitteeMember;
+use App\Filament\Resources\CommitteeMemberResource\Pages\EditCommitteeMember;
+use App\Filament\Resources\MemberResource\Pages\CreateMember;
+use App\Filament\Widgets\PendingMembers;
+use App\Models\CommitteeMember;
+use App\Models\Member;
+use App\Models\Tenure;
+use App\Models\User;
+use Filament\Facades\Filament;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+class AdminPanelTest extends TestCase
+{
+    use RefreshDatabase;
+
+    public function test_guests_are_sent_to_the_login_page(): void
+    {
+        $this->get('/admin')->assertRedirect('/admin/login');
+    }
+
+    public function test_every_list_and_create_screen_opens(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        $this->get('/admin')->assertOk();
+        $this->get(Settings::getUrl())->assertOk();
+
+        foreach (Filament::getPanel('admin')->getResources() as $resource) {
+            $this->get($resource::getUrl())->assertOk();
+
+            if ($resource::hasPage('create')) {
+                $this->get($resource::getUrl('create'))->assertOk();
+            }
+        }
+    }
+
+    public function test_committee_member_social_links_are_saved_and_reloaded(): void
+    {
+        Storage::fake('public');
+        $this->actingAs(User::factory()->create());
+        $tenure = Tenure::create(['title' => '2024-2028', 'description' => 'Now', 'status' => true]);
+
+        Livewire::test(CreateCommitteeMember::class)->fillForm([
+            'image' => UploadedFile::fake()->image('p.jpg'),
+            'name' => 'Asha', 'position' => 'Secretary', 'tenure_id' => $tenure->id, 'order_number' => 1,
+            'social_media_links' => ['facebook' => 'https://facebook.com/asha'],
+        ])->call('create')->assertHasNoFormErrors();
+
+        $member = CommitteeMember::sole();
+        $this->assertSame('https://facebook.com/asha', $member->social_media_links['facebook']);
+
+        Livewire::test(EditCommitteeMember::class, ['record' => $member->id])
+            ->assertFormSet(['social_media_links.facebook' => 'https://facebook.com/asha']);
+
+        $this->get('/members')->assertOk()->assertSee('https://facebook.com/asha');
+    }
+
+    public function test_member_can_be_added_without_photo_or_blood_group_and_approved(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(CreateMember::class)->fillForm([
+            'first_name' => 'Ravi', 'last_name' => 'Test', 'dob' => '1980-01-01', 'mobile' => '9000000001', 'gotra' => 'garg',
+        ])->call('create')->assertHasNoFormErrors();
+
+        Livewire::test(PendingMembers::class)->callTableAction('approve', Member::sole());
+
+        $this->assertTrue(Member::sole()->is_active);
+    }
+}

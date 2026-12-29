@@ -2,51 +2,60 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Quote;
-use App\Models\Slide;
-use App\Models\Testimonial;
-use App\Models\DocumentMedia;
 use App\Models\DocumentCategory;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-
+use App\Models\DocumentMedia;
+use App\Models\Event;
+use App\Models\Gallery;
+use App\Models\Quote;
+use App\Models\Testimonial;
+use Illuminate\Support\Facades\Storage;
 
 class HomeController extends Controller
 {
     public function index()
     {
-   
-        if(setting('maintenance.mode')=="enabled") {
+        if (setting('maintenance.mode') === 'enabled') {
             return view('maintenance');
         }
-        $quote = (Quote::count()) ? $quote = Quote::inRandomOrder()->first() : ['quote'=>'', 'author'=>''];
-        $testimonials = Testimonial::all();
-        return view('index', compact('quote', 'testimonials'));
+
+        return view('index', [
+            'quote' => Quote::inRandomOrder()->first(),
+            'testimonials' => Testimonial::latest()->get(),
+            'events' => Event::upcoming()->take(3)->get(),
+            'photos' => Gallery::latest()->take(4)->get()->pluck('images')->flatten()->filter()->take(5),
+        ]);
     }
 
-
-    public function DocumentCategorys(){
-        $DocumentCategorys = DocumentCategory::all();
-        return view('download', compact( 'DocumentCategorys'));
-    }
-
-
-    public function document($slug)
+    public function documentCategories()
     {
-        
-        $dom = DocumentCategory::where('slug', $slug)->first();
-      
-        if (!$dom) {
-            return redirect()->route('documents')->with('error', 'Category not found.');
+        return view('download', [
+            'categories' => DocumentCategory::withCount('documents')->orderBy('name')->get(),
+        ]);
+    }
+
+    public function document(string $slug)
+    {
+        $category = DocumentCategory::where('slug', $slug)->first();
+
+        if (! $category) {
+            return redirect()->route('documents')->with('error', 'यह श्रेणी नहीं मिली।');
         }
-        $documents = DocumentMedia::where('document_category_id', $dom->id)->get();
-    
-            return view('document', compact('documents', 'dom'));  
-    }
-    
 
-    public function changeLanguage($Language = 'EN'):string{
-        dd($Language);
+        return view('document', [
+            'category' => $category,
+            'documents' => $category->documents()->latest('updated_at')->get(),
+        ]);
     }
 
+    public function download(int $id)
+    {
+        $document = DocumentMedia::findOrFail($id);
+
+        abort_unless(Storage::disk('public')->exists($document->file_path), 404);
+
+        $extension = pathinfo($document->file_path, PATHINFO_EXTENSION) ?: 'pdf';
+        $name = str_replace(['/', '\\', '%'], '-', $document->title);
+
+        return Storage::disk('public')->download($document->file_path, "$name.$extension");
+    }
 }

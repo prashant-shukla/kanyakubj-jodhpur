@@ -8,10 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 class Leader extends Model
 {
     use HasFactory;
+
     protected $fillable = [
         'image',
         'name',
         'years_served',
-        'description'
+        'description',
     ];
 }

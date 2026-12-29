@@ -3,52 +3,51 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\TenureResource\Pages;
-use App\Filament\Resources\TenureResource\RelationManagers;
 use App\Models\Tenure;
 use Filament\Forms;
-use Filament\Forms\Components\Checkbox;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
-use Filament\Forms\Components\Toggle;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Columns\BooleanColumn;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class TenureResource extends Resource
 {
     protected static ?string $model = Tenure::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-calendar';
+    protected static ?string $navigationIcon = 'heroicon-o-clock';
+
+    protected static ?string $navigationGroup = 'Community';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $modelLabel = 'tenure';
+
+    protected static ?string $pluralModelLabel = 'committee tenures';
+
+    protected static ?string $recordTitleAttribute = 'title';
 
     public static function form(Form $form): Form
     {
-        return $form
-            ->schema([
-                //
-                TextInput::make('title'),
-                Textarea::make('description'),
-                Toggle::make('status')
-            ]);
+        return $form->schema([
+            Forms\Components\Section::make('Tenure')
+                ->columns(2)
+                ->schema([
+                    Forms\Components\TextInput::make('title')->placeholder('2024-2028')->required()->maxLength(255),
+                    Forms\Components\Toggle::make('status')->label('Show on website')->default(true)->inline(false),
+                    Forms\Components\Textarea::make('description')->rows(3)->required()->columnSpanFull(),
+                ]),
+        ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                //
-                TextColumn::make('title'),
-                TextColumn::make('description'),
-                ToggleColumn::make('status')
+                Tables\Columns\TextColumn::make('title')->searchable()->sortable()->weight('semibold')->description(fn (Tenure $record) => $record->description),
+                Tables\Columns\TextColumn::make('committee_members_count')->label('Members')->counts('committeeMembers')->alignEnd(),
+                Tables\Columns\ToggleColumn::make('status')->label('On website'),
             ])
-            ->filters([ 
-                //
-            ])
+            ->defaultSort('title', 'desc')
             ->actions([
                 Tables\Actions\EditAction::make(),
             ])
@@ -56,14 +55,10 @@ class TenureResource extends Resource
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
-            ]);
-    }
-
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
+            ])
+            ->emptyStateIcon('heroicon-o-clock')
+            ->emptyStateHeading('No tenures yet')
+            ->emptyStateDescription('Add a period such as 2024-2028, then add its committee members.');
     }
 
     public static function getPages(): array

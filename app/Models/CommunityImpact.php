@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 class CommunityImpact extends Model
 {
     use HasFactory;
+
     protected $table = 'community_impacts';
 
     // Define the fillable fields

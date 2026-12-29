@@ -3,12 +3,13 @@
 namespace App\Http\Controllers;
 
 use App\Models\ContactUs;
+use App\Support\Site;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Throwable;
 
 class ContactController extends Controller
 {
-    //
     public function index()
     {
         return view('contact');
@@ -16,42 +17,32 @@ class ContactController extends Controller
 
     public function store(Request $request)
     {
-        // Validate the form inputs
         $validated = $request->validate([
             'fullname' => 'required|string|max:255',
-            'email' => 'required|email',
+            'email' => 'required|email|max:255',
             'phone_number' => 'nullable|string|max:20',
             'subject' => 'required|string|max:255',
-            'message' => 'required|string',
+            'message' => 'required|string|max:5000',
         ]);
 
-        // Save data to contact_us table
         $contact = ContactUs::create($validated);
 
-        // Prepare email data
-        $emailData = [
-            'fullname' => $contact->fullname,
-            'email' => $contact->email,
-            'phone_number' => $contact->phone,
-            'subject' => $contact->subject,
-            'message' => $contact->message,
-        ];
+        // The message is already saved, so a mail failure must not show the visitor an error.
+        try {
+            Mail::raw(implode("\n", [
+                "Name: {$contact->fullname}",
+                "Email: {$contact->email}",
+                'Phone: '.($contact->phone_number ?: '-'),
+                '',
+                $contact->message,
+            ]), fn ($mail) => $mail
+                ->to(Site::email())
+                ->replyTo($contact->email, $contact->fullname)
+                ->subject($contact->subject));
+        } catch (Throwable $e) {
+            report($e);
+        }
 
-        // Send email directly
-        Mail::send([], [], function ($message) use ($emailData) {
-            $message->to(setting("contact.email"))
-                ->subject($emailData['subject'])
-                ->html("
-                        <h1>New Contact Us Message</h1>
-                        <p><strong>Full Name:</strong> {$emailData['fullname']}</p>
-                        <p><strong>Email:</strong> {$emailData['email']}</p>
-                        <p><strong>Phone:</strong> {$emailData['phone_number']}</p>
-                        <p><strong>Message:</strong> {$emailData['message']}</p>
-                    ");
-        });
-
-
-        // Redirect back with success message
-        return redirect()->back()->with('success', 'Your message has been sent successfully!');
+        return back()->with('success', 'आपका संदेश मिल गया है। हम जल्द ही आपसे संपर्क करेंगे।');
     }
 }

@@ -1,0 +1,39 @@
+/* Admin panel look, on top of Filament's own stylesheet. Uses Filament's fi-* hook classes. */
+:root { --kk-maroon: #8c1d18; --kk-deep: #43161a; --kk-gold: #f4a018; }
+
+.kk-brand { display: flex; align-items: center; gap: .7rem; font-weight: 600; font-size: 1.05rem; line-height: 1.25; text-align: left; }
+.kk-brand img { height: 2.75rem; width: 2.75rem; object-fit: contain; }
+.kk-brand small { display: block; font-size: .875rem; font-weight: 400; opacity: .8; }
+
+/* Sidebar: deep maroon field, marigold marks where you are */
+.fi-sidebar, .fi-sidebar-header { background: var(--kk-deep) !important; color: #fff; }
+.fi-sidebar-header { box-shadow: none !important; border-bottom: 1px solid rgb(255 255 255 / .14); }
+.fi-sidebar-nav { scrollbar-color: rgb(255 255 255 / .3) transparent; padding-top: 1.25rem; row-gap: 1.1rem; }
+.fi-sidebar .fi-sidebar-group-label { color: rgb(255 255 255 / .68); font-weight: 500; }
+.fi-sidebar .fi-sidebar-group-collapse-button, .fi-sidebar .fi-icon-btn { color: rgb(255 255 255 / .7); }
+.fi-sidebar .fi-sidebar-item-button { border-radius: 6px; padding-block: .45rem; }
+.fi-sidebar .fi-sidebar-item-label, .fi-sidebar .fi-sidebar-item-icon { color: rgb(255 255 255 / .9) !important; }
+.fi-sidebar .fi-sidebar-item-button:hover, .fi-sidebar .fi-sidebar-item-button:focus-visible { background: rgb(255 255 255 / .1) !important; }
+.fi-sidebar .fi-sidebar-item-active .fi-sidebar-item-button { background: var(--kk-gold) !important; }
+.fi-sidebar .fi-sidebar-item-active .fi-sidebar-item-label, .fi-sidebar .fi-sidebar-item-active .fi-sidebar-item-icon { color: #2a1210 !important; font-weight: 600; }
+.fi-sidebar .fi-badge { background: var(--kk-gold) !important; color: #2a1210 !important; --tw-ring-color: transparent; }
+.fi-sidebar .fi-sidebar-item-active .fi-badge { background: #2a1210 !important; color: #fff !important; }
+
+/* Page */
+.fi-header-heading { font-weight: 600; letter-spacing: 0; }
+.fi-header-subheading { font-size: 1rem; }
+.fi-btn, .fi-input-wrp { border-radius: 6px; }
+.fi-ta-text-item-label { font-size: .9375rem; }
+
+/* Dashboard numbers */
+.fi-wi-stats-overview-stat { border-radius: 8px; transition: box-shadow .15s; }
+a.fi-wi-stats-overview-stat:hover { box-shadow: 0 0 0 2px var(--kk-gold); }
+.fi-wi-stats-overview-stat-value { font-size: 2.4rem; line-height: 1.15; font-weight: 600; letter-spacing: 0; }
+
+/* Sign in: the seal's colours, form in front of the ghat */
+.fi-simple-layout { background: linear-gradient(90deg, rgb(67 22 26 / .94), rgb(140 29 24 / .62)), url(../theme_1/img/ghat.webp) center / cover; }
+.fi-simple-main { border-radius: 10px !important; border-top: 5px solid var(--kk-gold); }
+.fi-simple-main .fi-logo { height: auto !important; }
+.fi-simple-main .kk-brand { font-size: 1.2rem; }
+.fi-simple-main .kk-brand img { height: 3.75rem; width: 3.75rem; }
+@media (max-width: 640px) { .fi-simple-main { margin: 1rem; width: calc(100% - 2rem); border-radius: 10px; } }

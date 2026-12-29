@@ -3,20 +3,12 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\GalleryResource\Pages;
-use App\Filament\Resources\GalleryResource\RelationManagers;
-use App\Models\Event;
 use App\Models\Gallery;
 use Filament\Forms;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Columns\ImageColumn;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class GalleryResource extends Resource
 {
@@ -24,45 +16,58 @@ class GalleryResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-photo';
 
+    protected static ?string $navigationGroup = 'Events';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $modelLabel = 'photo album';
+
+    protected static ?string $pluralModelLabel = 'photo gallery';
+
     public static function form(Form $form): Form
     {
-        return $form
-            ->schema([
-                //
-                Select::make('event_id')
-                    ->label('Event')->columnSpan(2)
-                    ->options(Event::all()->pluck('title','id')),
-                FileUpload::make('images')
-                    ->multiple()->maxFiles(20)->columnSpan(2),
-            ]);
+        return $form->schema([
+            Forms\Components\Section::make('Album')
+                ->columns(1)
+                ->schema([
+                    Forms\Components\Select::make('event_id')->label('Event')->relationship('event', 'title')->searchable()->preload()->required(),
+                    Forms\Components\FileUpload::make('images')
+                        ->label('Photos')
+                        ->image()
+                        ->multiple()
+                        ->reorderable()
+                        ->appendFiles()
+                        ->panelLayout('grid')
+                        ->maxFiles(20)
+                        ->maxSize(5120)
+                        ->helperText('Up to 20 photos, 5 MB each. Drag to change the order.')
+                        ->required(),
+                ]),
+        ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                //
-                TextColumn::make('event.title'),
-                ImageColumn::make('images')
+                Tables\Columns\TextColumn::make('event.title')->label('Event')->searchable()->sortable()->weight('semibold'),
+                Tables\Columns\ImageColumn::make('images')->label('Photos')->square()->size(48)->stacked()->limit(5)->limitedRemainingText(),
+                Tables\Columns\TextColumn::make('photo_count')->label('Count')->state(fn (Gallery $record) => count($record->images ?? []))->alignEnd(),
+                Tables\Columns\TextColumn::make('created_at')->label('Added')->date('j M Y')->sortable(),
             ])
-            ->filters([
-                //
-            ])
+            ->defaultSort('created_at', 'desc')
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make()->iconButton(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
-            ]);
-    }
-
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
+            ])
+            ->emptyStateIcon('heroicon-o-photo')
+            ->emptyStateHeading('No albums yet')
+            ->emptyStateDescription('Create an event first, then add its photos here.');
     }
 
     public static function getPages(): array

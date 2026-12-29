@@ -7,235 +7,128 @@ use App\Models\Member;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
+use Filament\Tables;
 use Filament\Tables\Table;
-use Filament\Tables\Columns\TextColumn;
-use Filament\Forms\Text;
-use Illuminate\Validation\Rule;
-use Filament\Forms\Components\Toggle;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Textarea;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
-use Filament\Tables\Columns\ImageColumn;
-
 
 class MemberResource extends Resource
 {
     protected static ?string $model = Member::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
+    protected static ?string $navigationIcon = 'heroicon-o-users';
+
+    protected static ?string $navigationGroup = 'Community';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $modelLabel = 'member';
+
+    protected static ?string $pluralModelLabel = 'members';
+
+    protected static ?string $recordTitleAttribute = 'first_name';
+
+    public static function getNavigationBadge(): ?string
+    {
+        return (string) Member::where('is_active', false)->count() ?: null;
+    }
+
+    public static function getNavigationBadgeTooltip(): ?string
+    {
+        return 'Waiting for approval';
+    }
 
     public static function form(Form $form): Form
     {
-        return $form
-            ->schema([
-                Forms\Components\TextInput::make('first_name')
-                    ->label('प्रथम नाम / First Name')
-                    ->required(),
-                Forms\Components\TextInput::make('last_name')
-                    ->label('उपनाम / Last Name')
-                    ->required(),
-                Forms\Components\TextInput::make('avatar')
-                    // ->default('N/A')
-                    ->visible(false)
-                    ->disabled()
-                    , 
-                FileUpload::make('avatar')
-                    ->label('प्रोफाइल फोटो / Profile Photo')
-                    ->directory('uploads/profile_images') // Set the directory where files will be uploaded
-                    ->image()
-                    ->maxSize(2048) // Limit the file size to 2MB
-                    ->hint('Maximum file size: 2MB')
-                    // ->imageEditor()
-                    // ->reactive()
-                    ->columnSpan('full') // Use 'full' to make it span across all available columns
-
-                    ,
-                    // ->afterStateUpdated(fn ($state) => $this->uploadImage($state)), 
-                    // ->storeFileNamesIn('avatar'), 
-                Forms\Components\DatePicker::make('dob')
-                    ->label('जन्मतिथि / Date of Birth')
-                    ->required(),
-                Forms\Components\TextInput::make('father_name')
-                    ->label('पिता का नाम / Father\'s Name')
-                    ->nullable(),
-                Forms\Components\Textarea::make('residential_address')
-                    ->label('निवास पता / Residential Address')
-                    ->nullable(),
-                Forms\Components\Textarea::make('office_address')
-                    ->label('कार्यालय पता / Office Address')
-                    ->nullable(),
-                Forms\Components\TextInput::make('occupation')
-                    ->label('व्यवसाय / Occupation'),
-                Forms\Components\TextInput::make('resident_phone')
-                    ->label('फोन नंबर (निवास) / Resident Phone')
-                    ->nullable(),
-                Forms\Components\TextInput::make('office_phone')
-                    ->label('फोन नंबर (कार्यालय) / Office Phone')
-                    ->nullable(),
-                Forms\Components\TextInput::make('mobile')
-                    ->label('मोबाइल नंबर / Mobile')
-                    ->required()
-                    ->unique(Member::class, 'mobile', fn ($record) => $record) // Automatically handles both create and edit modes
-                    // ->unique(Member::class, 'mobile')
-                    ,
-                Forms\Components\Select::make('gotra')
-                    ->label('गोत्र / Gotra')
-                    ->options([
-                        'kashyap' => 'कश्यप / Kashyap', 
-                        'bhardwaj' => 'भरद्वाज / Bhardwaj', 
-                        'shandilya' => 'शांडिल्य / Shandilya', 
-                        'saankrit' => ' सांकृत / Saankrit', 
-                        'katyayan' => 'कात्यायन / Katyayan', 
-                        'upmanyu' => 'उपमन्यु / Upmanyu', 
-                        'kaashyap' => 'काश्यप / Kaashyap', 
-                        'dhananjaya' => 'धनंजय / Dhananjaya', 
-                        'kavistha' => 'कविष्ठा / Kavistha', 
-                        'gautam' => 'गौतम / Gautam', 
-                        'garg' => 'गर्ग  / Garg', 
-                        'bhaardwaj' => 'भारद्वाज / Bhaardwaj', 
-                        'kaushik' => 'कौशिक / Kaushik', 
-                        'vashishtha' => 'वशिष्ठ / Vashishtha', 
-                        'vatsa' => 'वत्स / Vatsa', 
-                        'parashar' => 'पराशर / Parashar'
-                        // Add more gotras as needed
-                    ])
-                    ->required(),
-                Forms\Components\TextInput::make('aspad')
-                    ->label('अस्पद / Aspad')
-                    ->nullable(),
-                Forms\Components\Select::make('blood_group')
-                    ->label('ब्लड ग्रुप / Blood Group')
-                    ->options([
-                        'A+' => 'A+',
-                        'A-' => 'A-',
-                        'B+' => 'B+',
-                        'B-' => 'B-',
-                        'O+' => 'O+',
-                        'O-' => 'O-',
-                        'AB+' => 'AB+',
-                        'AB-' => 'AB-',
-                    ]),
-
+        return $form->schema([
+            Forms\Components\Section::make('Status')
+                ->columns(1)
+                ->schema([
+                    Forms\Components\Toggle::make('is_active')->label('Approved')->helperText('Approved members are listed on the website with name, photo, gotra, aspad and occupation only.'),
+                ]),
+            Forms\Components\Section::make('मुखिया / Head of family')
+                ->columns(2)
+                ->schema([
+                    Forms\Components\FileUpload::make('avatar')->label('प्रोफाइल फोटो / Profile Photo')->directory('uploads/profile_images')->image()->avatar()->imageEditor()->maxSize(2048)->columnSpanFull(),
+                    Forms\Components\TextInput::make('first_name')->label('प्रथम नाम / First Name')->required()->maxLength(255),
+                    Forms\Components\TextInput::make('last_name')->label('उपनाम / Last Name')->required()->maxLength(255),
+                    Forms\Components\DatePicker::make('dob')->label('जन्मतिथि / Date of Birth')->maxDate(today())->required(),
+                    Forms\Components\TextInput::make('father_name')->label('पिता का नाम / Father\'s Name')->maxLength(255),
+                    Forms\Components\Select::make('gotra')->label('गोत्र / Gotra')->options(Member::GOTRAS)->searchable()->required(),
+                    Forms\Components\TextInput::make('aspad')->label('अस्पद / Aspad')->maxLength(255),
+                    Forms\Components\Select::make('blood_group')->label('ब्लड ग्रुप / Blood Group')->options(Member::BLOOD_GROUPS),
+                    Forms\Components\TextInput::make('occupation')->label('व्यवसाय / Occupation')->maxLength(255),
+                ]),
+            Forms\Components\Section::make('संपर्क / Contact')
+                ->columns(3)
+                ->schema([
+                    Forms\Components\TextInput::make('mobile')->label('मोबाइल नंबर / Mobile')->tel()->required()->maxLength(20)->unique(ignoreRecord: true),
+                    Forms\Components\TextInput::make('resident_phone')->label('फोन (निवास) / Resident Phone')->tel()->maxLength(20),
+                    Forms\Components\TextInput::make('office_phone')->label('फोन (कार्यालय) / Office Phone')->tel()->maxLength(20),
+                    Forms\Components\Textarea::make('residential_address')->label('निवास पता / Residential Address')->rows(3)->columnSpanFull(),
+                    Forms\Components\Textarea::make('office_address')->label('कार्यालय पता / Office Address')->rows(3)->columnSpanFull(),
+                ]),
+            Forms\Components\Section::make('परिवार / Family')
+                ->columns(1)
+                ->schema([
                     Forms\Components\Repeater::make('other_members')
-                    ->addActionLabel('अधिक सदस्य जोड़ें / Add more members')
-                    ->label('सदस्य विवरण / Member Details')
-                    ->schema([
-                        // Textarea::make('instruction')
-                        // ->label('निर्देश / Instructions')
-                        // ->placeholder("**Father's name along with the wife and son's/daughter's name.**")
-                        // ->default("**Father's name along with the wife and son's/daughter's name.**"),
-                    
-                        Forms\Components\TextInput::make('full_name')
-                            ->label('पूरा नाम / Full Name')
-                            ->placeholder("Father's name along with the wife and son's/daughter's name.")
-                            ->required(),
-
-                        // Forms\Components\Select::make('sdw_of')
-                        //     ->label(' ')
-                        //     ->options([
-                        //         'so' => 'पुत्र / Son of',
-                        //         'do' => 'पुत्री / Daughter of',
-                        //         'wo' => 'पति / Wife of',
-                        //         // Add more relations as needed
-                        //     ]),
-                        
-                        // Forms\Components\TextInput::make('sdw_name')
-                        //     ->label(' '),
-
-                        Forms\Components\Select::make('relation')
-                            ->label('मुखिया से संबंध / Relation with Head')
-                            ->options([
-                                'father' => 'पिता / Father',
-                                'mother' => 'माता / Mother',
-                                'son' => 'पुत्र / Son',
-                                'daughter' => 'पुत्री / Daughter',
-                                'spouse' => 'जीवनसाथी / Spouse',
-                                'brother' => 'भाई / Brother',
-                                'sister' => 'बहन / Sister',
-                                'grandson' => 'पोता / Grand Son',
-                                'granddaughter' => 'पोती / Grand Daughter',
-                                'daughterinlaw' => 'बहू / Daughter in law',
-                                // Add more relations as needed
-                            ])
-                            ->required(),
-
-                        Forms\Components\TextInput::make('education_qualification')
-                            ->label('शैक्षणिक योग्यता / Education Qualification'),
-
-                        Forms\Components\Select::make('maritial_status')
-                            ->label('वैवाहिक स्थिति / Maritial Status')
-                            ->options([
-                                'married' => 'विवाहित / Married',
-                                'unmarried' => 'अविवाहित / Unmarried',
-                                'divorced' => 'तलाकशुदा / Divorced',
-                                'widowed' => 'विधवा / विदुर / Widowed',  
-                            ])
-                            ->required(),
-
-                        Forms\Components\DatePicker::make('dob')
-                            ->label('जन्मतिथि / Date of Birth')
-                            ->required(),
-                        Forms\Components\TextInput::make('occupation')
-                            ->label('व्यवसाय / Occupation'),
-
-                        Forms\Components\Select::make('blood_group')
-                            ->label('ब्लड ग्रुप / Blood Group')
-                            ->options([
-                                'A+' => 'A+',
-                                'A-' => 'A-',
-                                'B+' => 'B+',
-                                'B-' => 'B-',
-                                'O+' => 'O+',
-                                'O-' => 'O-',
-                                'AB+' => 'AB+',
-                                'AB-' => 'AB-',
-                            ]),
-
-                        Forms\Components\Textarea::make('other')
-                            ->label('अन्य विवरण / Other Details'),
-                    ])
-                    ->columns(3) // Single column layout
-                    ->columnSpan('full') // Use 'full' to make it span across all available columns
-                    ->collapsible(), // Makes the repeater collapsible
-                    Toggle::make('is_active') // This toggle will control whether the TextInput is active or not
-                      ->label('Activate Status Input')
-                      ->default(false),
-            ]);
+                        ->hiddenLabel()
+                        ->addActionLabel('अधिक सदस्य जोड़ें / Add family member')
+                        ->itemLabel(fn (array $state): ?string => $state['full_name'] ?? null)
+                        ->defaultItems(0)
+                        ->collapsible()
+                        ->collapsed(fn (string $operation) => $operation === 'edit')
+                        ->columns(3)
+                        ->schema([
+                            Forms\Components\TextInput::make('full_name')->label('पूरा नाम / Full Name')->required(),
+                            Forms\Components\Select::make('relation')->label('संबंध / Relation with Head')->options(Member::RELATIONS)->required(),
+                            Forms\Components\Select::make('maritial_status')->label('वैवाहिक स्थिति / Marital Status')->options(Member::MARITAL_STATUSES)->required(),
+                            Forms\Components\DatePicker::make('dob')->label('जन्मतिथि / Date of Birth'),
+                            Forms\Components\TextInput::make('education_qualification')->label('शिक्षा / Education'),
+                            Forms\Components\TextInput::make('occupation')->label('व्यवसाय / Occupation'),
+                            Forms\Components\Select::make('blood_group')->label('ब्लड ग्रुप / Blood Group')->options(Member::BLOOD_GROUPS),
+                            Forms\Components\Textarea::make('other')->label('अन्य विवरण / Other Details')->rows(2)->columnSpan(2),
+                        ]),
+                ]),
+        ]);
     }
-
-    public function uploadImage(TemporaryUploadedFile $file)
-    {
-        $this->avatar = $file->store('profile');
-        return true;
-    }
-
 
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-
-                ImageColumn::make('avatar')
-                    ->label('Profile Image')
-                    // Use the appropriate disk, typically 'public' or 's3'
-                    // ->pathPrefix('storage/uploads/profile_images/') // Prefix the path to the image directory
-                    ->size(100, 100) // Set the size of the preview image
-                    // ->square()
-                    ->defaultImageUrl(url('https://placehold.jp/30/dd6699/ffffff/100x100.png?text=NO+IMAGE'))
-                    ->extraAttributes(['class' => 'inline-block']), 
-
-                TextColumn::make('first_name')
-                    ->label('First Name'),
-                
-                TextColumn::make('last_name')
-                    ->label('Last Name'),
-                
-                TextColumn::make('mobile')
-                    ->label('Mobile'),
-                
-                TextColumn::make('gotra')
-                    ->label('Gotra'),
-            ]);
+                Tables\Columns\ImageColumn::make('avatar')
+                    ->label('')
+                    ->circular()
+                    ->size(44)
+                    ->defaultImageUrl(fn (Member $record) => 'data:image/svg+xml;base64,'.base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" fill="#f6e3dc"/><text x="22" y="29" text-anchor="middle" font-size="18" fill="#8c1d18" font-family="sans-serif">'.e(grapheme_substr($record->first_name, 0, 1)).'</text></svg>')),
+                Tables\Columns\TextColumn::make('full_name')
+                    ->label('Name')
+                    ->searchable(['first_name', 'last_name'])
+                    ->sortable(['first_name', 'last_name'])
+                    ->weight('semibold')
+                    ->description(fn (Member $record) => $record->occupation),
+                Tables\Columns\TextColumn::make('mobile')->searchable()->copyable()->copyMessage('Number copied'),
+                Tables\Columns\TextColumn::make('gotra_label')->label('Gotra')->sortable(['gotra']),
+                Tables\Columns\TextColumn::make('family_count')->label('Family')->state(fn (Member $record) => count($record->other_members ?? []))->alignEnd(),
+                Tables\Columns\TextColumn::make('created_at')->label('Applied')->since()->sortable(),
+                Tables\Columns\ToggleColumn::make('is_active')->label('Approved'),
+            ])
+            ->defaultSort('created_at', 'desc')
+            ->filters([
+                Tables\Filters\SelectFilter::make('gotra')->options(Member::GOTRAS)->searchable(),
+                Tables\Filters\SelectFilter::make('blood_group')->options(Member::BLOOD_GROUPS),
+            ])
+            ->actions([
+                Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make()->iconButton(),
+            ])
+            ->bulkActions([
+                Tables\Actions\BulkActionGroup::make([
+                    Tables\Actions\DeleteBulkAction::make(),
+                ]),
+            ])
+            ->emptyStateIcon('heroicon-o-users')
+            ->emptyStateHeading('No members here')
+            ->emptyStateDescription('Applications from the website registration form arrive here for approval.');
     }
 
     public static function getPages(): array

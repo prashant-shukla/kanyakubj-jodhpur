@@ -3,31 +3,20 @@
 namespace App\Http\Controllers;
 
 use App\Models\Event;
-use App\Models\Gallery;
 use Illuminate\Http\Request;
 
 class GalleryController extends Controller
 {
-    //
     public function index(Request $request)
     {
-        // Fetch all events
-        $events = Event::all();
+        // Only events that actually have photos are worth offering as a filter.
+        $events = Event::has('galleries')->with('galleries')->orderByDesc('start_date')->get();
+        $selected = $events->firstWhere('title', $request->query('event')) ?? $events->first();
 
-        // Fetch the latest event
-        $latestEvent = $events->first();
-
-        // Determine the event title for the gallery filter
-        $eventTitle = $request->input('event', $latestEvent ? $latestEvent->title : 'No Events');
-
-        // Fetch galleries based on the selected event title
-        $photos = Gallery::whereHas('event', function ($query) use ($eventTitle) {
-            $query->where('title', $eventTitle);
-        })->get();
-
-        // Pass the events, latest event, and photos to the view
-        return view('gallery', compact('events', 'latestEvent', 'photos', 'eventTitle'));
+        return view('gallery', [
+            'events' => $events,
+            'selected' => $selected,
+            'photos' => $selected ? $selected->galleries->pluck('images')->flatten()->filter()->values() : collect(),
+        ]);
     }
-
-    
 }

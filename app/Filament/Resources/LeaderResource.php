@@ -3,65 +3,63 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\LeaderResource\Pages;
-use App\Filament\Resources\LeaderResource\RelationManagers;
 use App\Models\Leader;
 use Filament\Forms;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Textarea;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Columns\ImageColumn;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class LeaderResource extends Resource
 {
     protected static ?string $model = Leader::class;
 
-    protected static ?string $navigationIcon = 'heroicon-o-user-circle';
+    protected static ?string $navigationIcon = 'heroicon-o-star';
+
+    protected static ?string $navigationGroup = 'Community';
+
+    protected static ?int $navigationSort = 6;
+
+    protected static ?string $modelLabel = 'past leader';
+
+    protected static ?string $pluralModelLabel = 'past leaders';
+
+    protected static ?string $recordTitleAttribute = 'name';
 
     public static function form(Form $form): Form
     {
-        return $form
-            ->schema([
-                FileUpload::make('image')->avatar()->alignCenter()->columnSpan(2),
-                TextInput::make('name')->columnSpan(2),
-                TextInput::make('years_served'),
-                Textarea::make('description')
-            ]);
+        return $form->schema([
+            Forms\Components\Section::make('Leader')
+                ->columns(2)
+                ->schema([
+                    Forms\Components\FileUpload::make('image')->label('Photo')->image()->avatar()->imageEditor()->maxSize(2048)->columnSpanFull(),
+                    Forms\Components\TextInput::make('name')->required()->maxLength(255),
+                    Forms\Components\TextInput::make('years_served')->placeholder('1998-2004')->required()->maxLength(255),
+                    Forms\Components\Textarea::make('description')->rows(4)->columnSpanFull(),
+                ]),
+        ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                ImageColumn::make('image'),
-                TextColumn::make('name'),
-                TextColumn::make('years_served'),
-                TextColumn::make('description'),
-            ])
-            ->filters([
-                //
+                Tables\Columns\ImageColumn::make('image')->label('')->circular()->size(44),
+                Tables\Columns\TextColumn::make('name')->searchable()->sortable()->weight('semibold')->description(fn (Leader $record) => str($record->description)->limit(70)),
+                Tables\Columns\TextColumn::make('years_served')->sortable(),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make()->iconButton(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
-            ]);
-    }
-
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
+            ])
+            ->emptyStateIcon('heroicon-o-star')
+            ->emptyStateHeading('No past leaders yet')
+            ->emptyStateDescription('Not shown on the website at the moment.');
     }
 
     public static function getPages(): array

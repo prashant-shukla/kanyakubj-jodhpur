@@ -1,67 +1,36 @@
 @extends('layout.main')
-@section('title', 'Gallery')
-@push('gallery_active')
-    active
-@endpush
+@section('title', 'गैलरी')
+@php use App\Support\Site; @endphp
 
 @section('main-section')
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/css/lightbox.min.css" rel="stylesheet" />
+    @include('partials.title', ['heading' => 'फोटो एलबम', 'lead' => 'समाज के आयोजनों, पर्वों और साथ बिताए पलों की तस्वीरें।', 'image' => 'holi'])
 
-    <!-- hero section start -->
-    <section class="hero-section">
-        <div class="hero-section-translucent d-flex flex-column align-items-center justify-content-center">
-            <div class="img text-center">
-                <img src="{{ asset('theme_1/images/0b340f_a659856b4c5c4a6da9c8a9e1620a8ae4~mv2_d_2189_2189_s_2.webp') }}" alt="" class="img-fluid">
+    <section class="band">
+        @if ($photos->isNotEmpty())
+            <div class="head row">
+                <div>
+                    <h2>{{ $selected->title }}</h2>
+                    <p>{{ Site::dateRange($selected->start_date, $selected->end_date) }}, {{ $selected->venue }}</p>
+                </div>
+                @if ($events->count() > 1)
+                    <form class="filter" action="{{ url('gallery') }}">
+                        <label for="event">कार्यक्रम चुनें</label>
+                        <select class="select" id="event" name="event" data-submit>
+                            @foreach ($events as $event)
+                                <option @selected($event->is($selected))>{{ $event->title }}</option>
+                            @endforeach
+                        </select>
+                    </form>
+                @endif
             </div>
-            <div class="text text-center">
-                <h1>कान्यकुब्ज ब्राह्मण समाज (रजि.), जोधपुर (राज.)</h1>
-            </div>
-        </div>
-    </section>
-    <!-- hero section end -->
-    
-    <!-- Unified Filter --> 
-    <div class="container my-5">
-        <div class="mb-4 d-flex justify-content-end" data-aos="fade-right">
-            <form id="eventFilterForm" action="/gallery" method="GET">
-                <select id="filter-event" name="event" class="form-select w-auto" aria-label="Filter by Event" onchange="document.getElementById('eventFilterForm').submit();">
-                    @foreach ($events as $event)
-                        <option value="{{ $event->title }}" {{ $eventTitle === $event->title ? 'selected' : '' }}>
-                            {{ $event->title }}
-                        </option>
-                    @endforeach       
-                </select>
-            </form>            
-        </div>
-    </div>
-
-    <!-- Image gallery section start -->
-    <div class="container my-5" id="image-gallery">
-        <div class="text-center mb-4" data-aos="fade-up">
-            <h4 class="heading playfair-display-heading">फोटो एलबम</h4>
-            <p class="lead">हर यात्रा की एक कहानी होती है और हर कहानी में एक सबक छिपा होता है। <br />जानिए कि कैसे हमारा रास्ता जुनून, दृढ़ता और उत्कृष्टता की निरंतर खोज से आकार लेता है।
-
-
-
-            </p>
-        </div>
-        <div id="photo-album" class="row row-cols-1 row-cols-sm-2 row-cols-md-3 g-3">
-            @foreach ($photos as $photo)
-                @php
-                    $images = $photo->images;
-                @endphp
-                @foreach ($images as $image)
-                    <div class="col overflow-hidden" data-aos="zoom-in">
-                        <a href="{{ asset('storage/' . $image) }}" data-lightbox="gallery" data-title="Event Title 1">
-                            <img src="{{ asset('storage/' . $image) }}" class="img-fluid gallery-img"/>
-                        </a>
-                    </div>
+            <div class="photos">
+                @foreach ($photos as $photo)
+                    <a href="{{ Site::media($photo) }}" data-lightbox><img src="{{ Site::media($photo) }}" alt="{{ $selected->title }}, फ़ोटो {{ $loop->iteration }}" loading="lazy"></a>
                 @endforeach
-            @endforeach
-        </div>
-    </div>
-    <!-- Image gallery section end -->
-
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/lightbox2/2.11.3/js/lightbox.min.js"></script>
+            </div>
+            @include('partials.lightbox')
+        @else
+            @include('partials.empty', ['icon' => 'heroicon-o-photo', 'heading' => 'तस्वीरें जल्द जोड़ी जाएँगी', 'text' => 'कार्यक्रमों की तस्वीरें यहाँ एलबम के रूप में दिखेंगी।', 'link' => 'events', 'label' => 'कार्यक्रम देखें'])
+        @endif
+    </section>
 @endsection

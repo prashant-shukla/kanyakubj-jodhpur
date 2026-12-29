@@ -2,16 +2,17 @@
 
 namespace App\Providers\Filament;
 
+use App\Filament\Pages\Dashboard;
 use App\Filament\Pages\Settings\Settings;
-use Filament\FontProviders\SpatieGoogleFontProvider;
+use Filament\FontProviders\GoogleFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
-use Filament\Pages;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
-use Filament\Widgets;
+use Filament\Support\Enums\MaxWidth;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
@@ -31,18 +32,24 @@ class AdminPanelProvider extends PanelProvider
             ->path('admin')
             ->login()
             ->colors([
-                'primary' => Color::Amber,
+                'primary' => Color::hex(config('samaj.colors.primary')),
+                'gray' => Color::Stone,
             ])
+            ->brandName(config('samaj.short_name'))
+            ->brandLogo(fn () => view('filament.brand'))
+            ->brandLogoHeight('2.75rem')
+            ->favicon(asset('theme_1/images/favicon.ico'))
+            ->profile()
+            ->sidebarCollapsibleOnDesktop()
+            ->maxContentWidth(MaxWidth::SevenExtraLarge)
+            ->navigationGroups(['Inbox', 'Community', 'Events', 'Website', 'Downloads', 'System'])
+            ->renderHook(PanelsRenderHook::HEAD_END, fn () => view('filament.styles'))
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([
-                Pages\Dashboard::class,
+                Dashboard::class,
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
-            ->widgets([
-                Widgets\AccountWidget::class,
-                // Widgets\FilamentInfoWidget::class,
-            ])
             ->middleware([
                 EncryptCookies::class,
                 AddQueuedCookiesToResponse::class,
@@ -57,13 +64,12 @@ class AdminPanelProvider extends PanelProvider
             ->authMiddleware([
                 Authenticate::class,
             ])
-            ->font('Inter', provider: SpatieGoogleFontProvider::class)
+            ->font('Mukta', provider: GoogleFontProvider::class) // covers Devanagari and Latin
             ->plugins([
                 FilamentSettingsPlugin::make()
                     ->pages([
                         Settings::class,
-                    ])
+                    ]),
             ]);
-            ;
     }
 }

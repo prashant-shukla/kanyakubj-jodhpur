@@ -3,19 +3,12 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\CommunityImpactResource\Pages;
-use App\Filament\Resources\CommunityImpactResource\RelationManagers;
 use App\Models\CommunityImpact;
 use Filament\Forms;
-use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
-use Filament\Tables\Columns\ImageColumn;
-use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
-use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\SoftDeletingScope;
 
 class CommunityImpactResource extends Resource
 {
@@ -23,44 +16,51 @@ class CommunityImpactResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-globe-asia-australia';
 
+    protected static ?string $navigationGroup = 'Website';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $modelLabel = 'activity';
+
+    protected static ?string $pluralModelLabel = 'social activities';
+
+    protected static ?string $recordTitleAttribute = 'title';
+
     public static function form(Form $form): Form
     {
-        return $form
-            ->schema([
-                TextInput::make('title'),
-                TextInput::make('year'),
-                TextInput::make('description'),
-                FileUpload::make('image')
-            ]);
+        return $form->schema([
+            Forms\Components\Section::make('Activity')
+                ->columns(2)
+                ->schema([
+                    Forms\Components\TextInput::make('title')->required()->maxLength(255),
+                    Forms\Components\TextInput::make('year')->integer()->minValue(1950)->maxValue(2100)->default(now()->year)->required(),
+                    Forms\Components\Textarea::make('description')->rows(4)->columnSpanFull(),
+                    Forms\Components\FileUpload::make('image')->image()->imageEditor()->maxSize(5120)->columnSpanFull(),
+                ]),
+        ]);
     }
 
     public static function table(Table $table): Table
     {
         return $table
             ->columns([
-                TextColumn::make('title'),
-                TextColumn::make('year'),
-                TextColumn::make('description'),
-                ImageColumn::make('image'),
+                Tables\Columns\ImageColumn::make('image')->label('')->square()->size(48),
+                Tables\Columns\TextColumn::make('title')->searchable()->sortable()->weight('semibold')->description(fn (CommunityImpact $record) => str($record->description)->limit(70)),
+                Tables\Columns\TextColumn::make('year')->sortable(),
             ])
-            ->filters([
-                //
-            ])
+            ->defaultSort('year', 'desc')
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\DeleteAction::make()->iconButton(),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
-            ]);
-    }
-
-    public static function getRelations(): array
-    {
-        return [
-            //
-        ];
+            ])
+            ->emptyStateIcon('heroicon-o-globe-asia-australia')
+            ->emptyStateHeading('No activities yet')
+            ->emptyStateDescription('These make up the year-by-year timeline on the About page.');
     }
 
     public static function getPages(): array

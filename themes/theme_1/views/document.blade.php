@@ -1,56 +1,23 @@
 @extends('layout.main')
-@section('title', 'document')
+@section('title', $category->name)
+@php use App\Support\Site; @endphp
 
-@push('document_active')
-    active
-@endpush
 @section('main-section')
-<div class="download">
-    <div class="container">
-        <h3 class="text-center mb-3">{{ $dom->name }}</h3>
-        
-        <!-- Single table to display all documents -->
-        @if($documents && $documents->count())
-        <table class="table table-bordered">
-            <thead>
-                <tr>
-                    <th scope="col">Item Name</th>
-                    <th scope="col">Last Updated</th>
-                </tr>
-            </thead>
-            <tbody>
+    <section class="band">
+        <p style="margin-bottom:16px"><a class="link" href="{{ route('documents') }}">@svg('heroicon-o-arrow-left', 'ico') सभी डाउनलोड</a></p>
+        <h1 style="margin-bottom:28px">{{ $category->name }}</h1>
+        @if ($documents->isNotEmpty())
+            <ul class="docs">
                 @foreach ($documents as $document)
-                    <tr>
-                        <td>
-                            <!-- Document icon -->
-                            <img src="{{ asset('storage/slide_images/pdf-svgrepo-com.svg')}}" width="40px" 
-                                 alt="PDF document icon"    class="icon-img">
-                            
-                            <!-- Download link -->
-                            <a href="{{ asset('storage/' . $document->file_path) }}" 
-                                download
-                               target="_blank" 
-                               style="text-decoration:none; color:rgb(6, 6, 6);">
-                               {{ $document->title }}
-                            </a>
-                        </td>
-                        <td>
-                            <!-- Last updated date -->
-                            {{ $document->updated_at->format('F j, Y') }}
-                        </td>  
-                    </tr>
+                    <li><a href="{{ route('documents.download', $document->id) }}">
+                        @svg('heroicon-o-document-text', 'ico')
+                        <span><b>{{ $document->title }}</b><small>{{ strtoupper($document->file_type) }}, {{ Site::date($document->updated_at) }}</small></span>
+                        @svg('heroicon-o-arrow-down-tray', 'ico')
+                    </a></li>
                 @endforeach
-            </tbody>
-        </table>
-        @else 
-        <h6 class="text-center text-danger fs-2">No documents found in this category.</h6>
+            </ul>
+        @else
+            @include('partials.empty', ['icon' => 'heroicon-o-document-text', 'heading' => 'इस श्रेणी में अभी कोई दस्तावेज़ नहीं है'])
         @endif
-            
-        
-    </div>
-</div>
+    </section>
 @endsection
-
-
-
-

@@ -1,5 +1,6 @@
 @extends('layout.main')
 @section('title', __('गौरव पल'))
+@php use App\Support\Site; @endphp
 
 @section('main-section')
     @include('partials.title', ['heading' => __('हमें इन पर गर्व है'), 'lead' => __('शिक्षा, सेवा, खेल और कला में समाज का नाम रोशन करने वाले सदस्य।'), 'image' => 'mission-innovation'])
@@ -22,16 +23,30 @@
                     </form>
                 @endif
             </div>
-            <div class="people">
+            <div class="people people-rect people-office">
                 @foreach ($achievers as $achiever)
+                    @php
+                        $photo = $achiever->image ? Site::media($achiever->image) : null;
+                        $caption = $achiever->field ? "{$achiever->name} ({$achiever->field})" : $achiever->name;
+                    @endphp
                     <article class="person">
-                        @include('partials.portrait', ['path' => $achiever->image, 'name' => $achiever->name])
-                        <h3>{{ $achiever->name }}</h3>
-                        <p class="role">{{ $achiever->field }}</p>
-                        <p>{{ $achiever->description }}</p>
+                        @if ($photo)
+                            <a href="{{ $photo }}" data-lightbox>
+                                @include('partials.portrait', ['path' => $achiever->image, 'name' => $caption])
+                            </a>
+                        @else
+                            @include('partials.portrait', ['path' => $achiever->image, 'name' => $caption])
+                        @endif
+                        <h3>{{ $caption }}</h3>
+                        @if ($achiever->description)
+                            <p>{{ $achiever->description }}</p>
+                        @endif
                     </article>
                 @endforeach
             </div>
+            @if ($achievers->contains(fn ($achiever) => filled($achiever->image)))
+                @include('partials.lightbox')
+            @endif
         @else
             @include('partials.empty', ['icon' => 'heroicon-o-trophy', 'heading' => __('उपलब्धियाँ जल्द जोड़ी जाएँगी'), 'text' => __('नीचे दिए फ़ॉर्म से समाज की उपलब्धि साझा करें।')])
         @endif

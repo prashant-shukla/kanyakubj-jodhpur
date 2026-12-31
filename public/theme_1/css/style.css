@@ -272,7 +272,7 @@ h3 { font-size: 1.3rem; line-height: 1.45; }
 .people-office .portrait .initial { display: grid; place-items: center; color: #fff; background: transparent; }
 .people-office .person:hover .portrait img { transform: scale(1.06); }
 .people-office h3 { padding-inline: 16px; font: 600 1.125rem/1.4 var(--body); color: var(--ink); }
-.people-office .phone, .people-office .tribute-caption p { margin-top: 6px; padding-inline: 16px; color: var(--muted); font-size: 1.02rem; }
+.people-office .phone, .people-office .tribute-caption p, .people-office .person > p { margin-top: 6px; padding-inline: 16px; color: var(--muted); font-size: 1.02rem; }
 .people-office .phone a { color: var(--accent); text-decoration: none; font-weight: 600; }
 .people-office .phone a:hover { text-decoration: underline; text-underline-offset: 3px; }
 .people-office .social { margin-top: 8px; }

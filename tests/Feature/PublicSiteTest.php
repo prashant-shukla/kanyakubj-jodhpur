@@ -188,7 +188,11 @@ class PublicSiteTest extends TestCase
         $this->get('/achievers')->assertOk()->assertDontSee('Asha Test')->assertSee('उपलब्धि प्रस्तुत करें');
 
         Achiever::sole()->update(['is_approved' => true]);
-        $this->get('/achievers?year=2024')->assertOk()->assertSee('Asha Test');
+        $this->get('/achievers?year=2024')->assertOk()
+            ->assertSee('Asha Test (Education)')
+            ->assertSee('people-office', false)
+            ->assertSee('data-lightbox', false)
+            ->assertSee('id="lightbox"', false);
     }
 
     public function test_tribute_is_listed_only_after_approval(): void

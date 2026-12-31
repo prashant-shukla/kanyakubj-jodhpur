@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\Settings\Settings;
+use App\Filament\Resources\AchieverResource\Pages\ListAchievers;
 use App\Filament\Resources\CommitteeMemberResource\Pages\CreateCommitteeMember;
 use App\Filament\Resources\CommitteeMemberResource\Pages\EditCommitteeMember;
 use App\Filament\Resources\EventResource\Pages\CreateEvent;
@@ -11,6 +12,7 @@ use App\Filament\Resources\MemberResource\Pages\CreateMember;
 use App\Filament\Resources\TenureResource\Pages\EditTenure;
 use App\Models\Event;
 use App\Filament\Widgets\PendingMembers;
+use App\Models\Achiever;
 use App\Models\CommitteeMember;
 use App\Models\Member;
 use App\Models\Tenure;
@@ -99,6 +101,20 @@ class AdminPanelTest extends TestCase
         Livewire::test(PendingMembers::class)->callTableAction('approve', Member::sole());
 
         $this->assertTrue(Member::sole()->is_active);
+    }
+
+    public function test_admin_can_approve_or_decline_an_achievement(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $pending = Achiever::create(['name' => 'Asha', 'field' => 'Education', 'year' => 2024, 'description' => 'Topped the district.', 'is_approved' => false]);
+        $declined = Achiever::create(['name' => 'Ravi', 'field' => 'Sport', 'year' => 2024, 'description' => 'Won a medal.', 'is_approved' => false]);
+
+        Livewire::test(ListAchievers::class)->callTableAction('approve', $pending);
+        $this->assertTrue($pending->fresh()->is_approved);
+
+        Livewire::test(ListAchievers::class)->callTableAction('decline', $declined);
+        $this->assertNull($declined->fresh());
+        $this->get('/achievers?year=2024')->assertOk()->assertSee('Asha')->assertDontSee('Ravi');
     }
 
     public function test_tenure_can_be_saved_without_a_description(): void

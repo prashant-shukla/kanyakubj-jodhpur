@@ -43,6 +43,7 @@ Route::middleware(SetSiteLocale::class)->group(function () {
     Route::middleware('throttle:10,1')->group(function () {
         Route::post('/events', [EventRegistrationController::class, 'storeForm'])->name('event.register');
         Route::post('/tribute', [TributeController::class, 'store']);
+        Route::post('/achievers', [AchieverController::class, 'store']);
         Route::post('/contact', [ContactController::class, 'store']);
     });
 });

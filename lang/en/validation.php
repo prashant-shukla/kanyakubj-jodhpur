@@ -16,5 +16,8 @@ return [
         'd_o_b' => 'date of birth',
         'd_o_d' => 'date of passing',
         'image' => 'photo',
+        'field' => 'field',
+        'year' => 'year',
+        'description' => 'description',
     ],
 ];

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Livewire\MemberForm;
+use App\Models\Achiever;
 use App\Models\CommitteeMember;
 use App\Models\ContactUs;
 use App\Models\Event;
@@ -170,6 +171,24 @@ class PublicSiteTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertSame(1, ContactUs::count());
+    }
+
+    public function test_achiever_is_listed_only_after_approval(): void
+    {
+        Storage::fake('public');
+
+        $this->post('/achievers', [
+            'name' => 'Asha Test', 'field' => 'Education', 'year' => '2024', 'description' => 'Topped the district.',
+            'image' => UploadedFile::fake()->image('p.jpg'), 'is_approved' => '1',
+        ])->assertRedirect('/achievers');
+
+        Storage::disk('public')->assertExists(Achiever::sole()->image);
+        $this->assertFalse(Achiever::sole()->is_approved);
+        $this->get('/achievers?year=2024')->assertOk()->assertDontSee('Asha Test');
+        $this->get('/achievers')->assertOk()->assertDontSee('Asha Test')->assertSee('उपलब्धि प्रस्तुत करें');
+
+        Achiever::sole()->update(['is_approved' => true]);
+        $this->get('/achievers?year=2024')->assertOk()->assertSee('Asha Test');
     }
 
     public function test_tribute_is_listed_only_after_approval(): void

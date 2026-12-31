@@ -44,7 +44,10 @@
     .dark .notice.bad { background: #471a16; color: #ffd3cd; }
     .dark img:not(.figure, .brand img, .foot img, .bank img) { filter: brightness(.9); }
     .dark .quiet .portrait { background: #35598a; }
+    .dark .quiet .people-office .portrait { background: linear-gradient(145deg, #1a3358, #4d6280); }
     .dark .quiet .portrait img { filter: grayscale(1) brightness(.9); }
+    .dark .people-office .person { box-shadow: 0 12px 30px rgb(0 0 0 / .28); }
+    .dark .people-office .person:hover { box-shadow: 0 18px 40px rgb(0 0 0 / .4); }
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -223,19 +226,66 @@ h3 { font-size: 1.3rem; line-height: 1.45; }
 .portrait .initial { display: grid; place-items: center; font: 400 4rem/1 var(--display); color: var(--accent); }
 .people-rect .portrait { clip-path: none; padding: 7px; }
 .people-rect .portrait img, .people-rect .portrait .initial { clip-path: none; }
-.people-office { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(32px, 4vw, 52px) clamp(22px, 3vw, 40px); }
+.people-office { grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); justify-content: stretch; gap: clamp(22px, 3vw, 32px); }
+.people-office .person {
+    width: 100%;
+    overflow: hidden;
+    padding: 0 0 20px;
+    border: 1px solid color-mix(in oklab, var(--secondary) 28%, var(--line));
+    border-radius: 18px;
+    background:
+        linear-gradient(180deg, color-mix(in oklab, var(--secondary) 10%, var(--surface)) 0%, var(--surface) 42%, var(--wash) 100%);
+    box-shadow: 0 10px 28px rgb(42 22 19 / .08), 0 1px 0 rgb(255 255 255 / .7) inset;
+    animation: office-card-in .5s ease both;
+    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+.people-office .person:nth-child(2) { animation-delay: .05s; }
+.people-office .person:nth-child(3) { animation-delay: .1s; }
+.people-office .person:nth-child(4) { animation-delay: .15s; }
+.people-office .person:nth-child(5) { animation-delay: .2s; }
+.people-office .person:nth-child(6) { animation-delay: .25s; }
+.people-office .person:hover {
+    transform: translateY(-7px);
+    border-color: color-mix(in oklab, var(--secondary) 55%, var(--line));
+    box-shadow: 0 18px 38px rgb(42 22 19 / .16), 0 0 0 1px color-mix(in oklab, var(--secondary) 35%, transparent);
+}
 .people-office .person > a { display: block; width: 100%; }
-.people-office .portrait { max-width: none; background: none; padding: 0; margin-bottom: 12px; }
-@media (max-width: 800px) { .people-office { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .people-office { grid-template-columns: minmax(0, 1fr); } }
-.people-office .portrait img, .people-office .portrait .initial { aspect-ratio: 1 / 1; object-fit: cover; object-position: top center; }
-.people-office .person > a:hover img { opacity: .92; }
-.people-office h3 { font: 500 1.0625rem/1.45 var(--body); color: var(--muted); }
-.people-office .phone { margin-top: 2px; }
-.people-office .phone a { color: var(--muted); text-decoration: none; }
-.people-office .phone a:hover { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
-.people-office .tribute-caption { background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.people-office.people-rect .portrait,
+.people-office .portrait {
+    width: 100%;
+    max-width: none;
+    height: auto;
+    margin: 0 0 16px;
+    padding: 0;
+    overflow: hidden;
+    background: linear-gradient(145deg, color-mix(in oklab, var(--primary) 78%, #3a120f), color-mix(in oklab, var(--secondary) 72%, #fff));
+}
+.people-office .portrait img, .people-office .portrait .initial {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: top center;
+    background: transparent;
+    transition: transform .4s ease;
+}
+.people-office .portrait .initial { display: grid; place-items: center; color: #fff; background: transparent; }
+.people-office .person:hover .portrait img { transform: scale(1.06); }
+.people-office h3 { padding-inline: 16px; font: 600 1.125rem/1.4 var(--body); color: var(--ink); }
+.people-office .phone, .people-office .tribute-caption p { margin-top: 6px; padding-inline: 16px; color: var(--muted); font-size: 1.02rem; }
+.people-office .phone a { color: var(--accent); text-decoration: none; font-weight: 600; }
+.people-office .phone a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.people-office .social { margin-top: 8px; }
+.people-office .tribute-caption { width: 100%; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; }
 .people-office .tribute-caption:hover h3 { color: var(--accent); }
+.quiet .people-office .person {
+    background: linear-gradient(180deg, color-mix(in oklab, var(--blue) 8%, var(--surface)) 0%, var(--surface) 48%, var(--wash) 100%);
+    border-color: color-mix(in oklab, var(--blue) 18%, var(--line));
+}
+.quiet .people-office .portrait { background: linear-gradient(145deg, #1a3358, #6d7f99); }
+@keyframes office-card-in { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@media (max-width: 520px) { .people-office { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .people-office .person { animation: none; } .people-office .person:hover { transform: none; } .people-office .person:hover .portrait img { transform: none; } }
 .person p { color: var(--muted); }
 .person .role { color: var(--accent); font-weight: 600; }
 .person .social { display: flex; gap: 6px; margin-top: 6px; }

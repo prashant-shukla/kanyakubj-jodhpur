@@ -34,11 +34,13 @@ class Event extends Model
 
     public function scopeUpcoming($query)
     {
-        return $query->whereDate('end_date', '>=', Site::now()->toDateString())->orderBy('start_date');
+        return $query->where(fn ($query) => $query->whereNull('end_date')->orWhereDate('end_date', '>=', Site::now()->toDateString()))
+            ->orderByRaw('start_date is null')
+            ->orderBy('start_date');
     }
 
     public function scopePast($query)
     {
-        return $query->whereDate('end_date', '<', Site::now()->toDateString())->orderByDesc('start_date');
+        return $query->whereNotNull('end_date')->whereDate('end_date', '<', Site::now()->toDateString())->orderByDesc('start_date');
     }
 }

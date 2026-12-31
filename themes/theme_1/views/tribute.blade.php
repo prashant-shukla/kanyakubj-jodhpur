@@ -26,15 +26,27 @@
                     </form>
                 @endif
             </div>
-            <div class="people">
+            <div class="people people-rect people-office">
                 @foreach ($tributes as $tribute)
-                    <button class="person" type="button" data-open="tribute" data-set-t_name="{{ $tribute->name }}" data-set-t_dates="{{ $tribute->d_o_b ? Site::date($tribute->d_o_b).' – ' : '' }}{{ Site::date($tribute->d_o_d) }}" data-set-t_text="{{ $tribute->description }}" data-set-t_image="{{ Site::media($tribute->image) }}">
-                        @include('partials.portrait', ['path' => $tribute->image, 'name' => $tribute->name])
-                        <h3>{{ $tribute->name }}</h3>
-                        <p>{{ $span($tribute) }}</p>
-                    </button>
+                    @php $photo = $tribute->image ? Site::media($tribute->image) : null; @endphp
+                    <article class="person">
+                        @if ($photo)
+                            <a href="{{ $photo }}" data-lightbox>
+                                @include('partials.portrait', ['path' => $tribute->image, 'name' => $tribute->name])
+                            </a>
+                        @else
+                            @include('partials.portrait', ['path' => $tribute->image, 'name' => $tribute->name])
+                        @endif
+                        <button class="tribute-caption" type="button" data-open="tribute" data-set-t_name="{{ $tribute->name }}" data-set-t_dates="{{ $tribute->d_o_b ? Site::date($tribute->d_o_b).' – ' : '' }}{{ Site::date($tribute->d_o_d) }}" data-set-t_text="{{ $tribute->description }}" data-set-t_image="{{ $photo }}">
+                            <h3>{{ $tribute->name }}</h3>
+                            <p>{{ $span($tribute) }}</p>
+                        </button>
+                    </article>
                 @endforeach
             </div>
+            @if ($tributes->contains(fn ($tribute) => filled($tribute->image)))
+                @include('partials.lightbox')
+            @endif
         @else
             @include('partials.empty', ['icon' => 'heroicon-o-heart', 'heading' => __('अभी कोई श्रद्धांजलि दर्ज नहीं है'), 'text' => __('नीचे दिए फ़ॉर्म से अपने प्रियजन की स्मृति साझा करें।')])
         @endif

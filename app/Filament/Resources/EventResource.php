@@ -39,12 +39,15 @@ class EventResource extends Resource
                     Forms\Components\Textarea::make('description')->rows(4)->columnSpanFull(),
                 ]),
             Forms\Components\Section::make('When')
+                ->description('Optional. Leave a field empty to hide it on the website.')
                 ->columns(2)
                 ->schema([
-                    Forms\Components\DatePicker::make('start_date')->required()->live(),
-                    Forms\Components\DatePicker::make('end_date')->required()->afterOrEqual('start_date')->minDate(fn (Forms\Get $get) => $get('start_date')),
-                    Forms\Components\TimePicker::make('start_time')->required()->seconds(false),
-                    Forms\Components\TimePicker::make('end_time')->required()->seconds(false),
+                    Forms\Components\DatePicker::make('start_date')->live(),
+                    Forms\Components\DatePicker::make('end_date')
+                        ->minDate(fn (Forms\Get $get) => $get('start_date'))
+                        ->rule(fn (Forms\Get $get) => filled($get('start_date')) ? 'after_or_equal:start_date' : 'nullable'),
+                    Forms\Components\TimePicker::make('start_time')->seconds(false),
+                    Forms\Components\TimePicker::make('end_time')->seconds(false),
                 ]),
             Forms\Components\Section::make('Picture')
                 ->description('Shown beside the event on the website. A landscape photo works best.')
@@ -65,7 +68,7 @@ class EventResource extends Resource
                 Tables\Columns\TextColumn::make('end_date')->visibleFrom('sm')->label('Ends')->date('j M Y')->sortable()->toggleable(),
                 Tables\Columns\TextColumn::make('status')
                     ->badge()
-                    ->state(fn (Event $record) => $record->end_date >= Site::now()->toDateString() ? 'Upcoming' : 'Past')
+                    ->state(fn (Event $record) => ! $record->end_date || $record->end_date >= Site::now()->toDateString() ? 'Upcoming' : 'Past')
                     ->color(fn (string $state) => $state === 'Upcoming' ? 'success' : 'gray'),
                 Tables\Columns\TextColumn::make('attending_count')->visibleFrom('sm')
                     ->label('Attending')
@@ -75,7 +78,7 @@ class EventResource extends Resource
             ])
             ->defaultSort('start_date', 'desc')
             ->filters([
-                Tables\Filters\Filter::make('upcoming')->label('Upcoming only')->query(fn ($query) => $query->whereDate('end_date', '>=', Site::now()->toDateString())),
+                Tables\Filters\Filter::make('upcoming')->label('Upcoming only')->query(fn ($query) => $query->where(fn ($query) => $query->whereNull('end_date')->orWhereDate('end_date', '>=', Site::now()->toDateString()))),
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),

@@ -85,7 +85,32 @@ class PublicSiteTest extends TestCase
         $this->get('/members')->assertOk()
             ->assertSee('<h2>संस्थापक</h2>', false)
             ->assertDontSee('कार्यकाल संस्थापक')
-            ->assertSee('people-rect', false);
+            ->assertSee('people-rect', false)
+            ->assertSee('Asha (सदस्य)');
+    }
+
+    public function test_members_page_opens_photos_in_the_gallery_lightbox(): void
+    {
+        $tenure = Tenure::create(['title' => '2024-2028', 'status' => true]);
+        CommitteeMember::create(['name' => 'श्री रवि', 'position' => 'अध्यक्ष', 'mobile' => '9414158454', 'image' => 'committee/ravi.jpg', 'tenure_id' => $tenure->id, 'order_number' => 1]);
+
+        $this->get('/members')->assertOk()
+            ->assertSee('श्री रवि (अध्यक्ष)')
+            ->assertSee('9414158454')
+            ->assertSee('data-lightbox', false)
+            ->assertSee('id="lightbox"', false);
+    }
+
+    public function test_event_dates_and_times_appear_only_when_filled(): void
+    {
+        Event::create(['title' => 'बिना तिथि', 'venue' => 'सभागार']);
+        Event::create(['title' => 'पूरी तिथि', 'venue' => 'मंदिर', 'start_date' => '2026-12-31', 'end_date' => '2026-12-31', 'start_time' => '10:00', 'end_time' => '12:00']);
+
+        $html = $this->get('/events')->assertOk()->assertSee('बिना तिथि')->assertSee('पूरी तिथि')->getContent();
+
+        $this->assertStringContainsString('10:00 AM', $html);
+        $this->assertDoesNotMatchRegularExpression('/बिना तिथि[\s\S]{0,400}heroicon-o-clock/', $html);
+        $this->get('/')->assertOk()->assertSee('बिना तिथि')->assertSee('पूरी तिथि');
     }
 
     public function test_unapproved_members_are_not_public(): void
@@ -162,7 +187,11 @@ class PublicSiteTest extends TestCase
         $this->get('/tribute')->assertOk()->assertDontSee('Shri Test');
 
         Tribute::sole()->update(['is_approved' => true]);
-        $this->get('/tribute?year=2024')->assertOk()->assertSee('Shri Test');
+        $this->get('/tribute?year=2024')->assertOk()
+            ->assertSee('Shri Test')
+            ->assertSee('people-office', false)
+            ->assertSee('data-lightbox', false)
+            ->assertSee('id="lightbox"', false);
     }
 
     public function test_family_can_register_with_only_the_required_fields(): void

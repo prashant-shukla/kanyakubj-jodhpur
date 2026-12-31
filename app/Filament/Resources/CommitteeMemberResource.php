@@ -35,6 +35,7 @@ class CommitteeMemberResource extends Resource
                     Forms\Components\FileUpload::make('image')->label('Photo')->image()->avatar()->imageEditor()->maxSize(2048)->columnSpanFull(),
                     Forms\Components\TextInput::make('name')->required()->maxLength(255),
                     Forms\Components\TextInput::make('position')->placeholder('अध्यक्ष')->required()->maxLength(255),
+                    Forms\Components\TextInput::make('mobile')->label('Phone')->tel()->maxLength(20),
                     Forms\Components\Select::make('tenure_id')->label('Tenure')->relationship('tenure', 'title')->searchable()->preload()->required(),
                     Forms\Components\TextInput::make('order_number')->label('Display order')->helperText('1 is shown first')->integer()->minValue(0)->default(1)->required(),
                 ]),
@@ -55,7 +56,7 @@ class CommitteeMemberResource extends Resource
             ->columns([
                 Tables\Columns\TextColumn::make('order_number')->visibleFrom('sm')->label('#')->sortable(),
                 Tables\Columns\ImageColumn::make('image')->label('')->circular()->size(44),
-                Tables\Columns\TextColumn::make('name')->searchable()->sortable()->weight('semibold')->description(fn (CommitteeMember $record) => $record->position),
+                Tables\Columns\TextColumn::make('name')->searchable()->sortable()->weight('semibold')->description(fn (CommitteeMember $record) => collect([$record->position, $record->mobile])->filter()->implode(' · ')),
                 Tables\Columns\TextColumn::make('tenure.title')->label('Tenure')->badge()->color('gray')->sortable(),
             ])
             ->defaultSort('order_number')

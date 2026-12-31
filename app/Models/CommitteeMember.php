@@ -11,7 +11,7 @@ class CommitteeMember extends Model
 
     protected $table = 'committee_members';
 
-    protected $fillable = ['name', 'image', 'position', 'social_media_links', 'tenure_id', 'order_number'];
+    protected $fillable = ['name', 'image', 'position', 'mobile', 'social_media_links', 'tenure_id', 'order_number'];
 
     protected $casts = ['social_media_links' => 'array'];
 

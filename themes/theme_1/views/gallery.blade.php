@@ -10,7 +10,7 @@
             <div class="head row">
                 <div>
                     <h2>{{ $selected->title }}</h2>
-                    <p>{{ Site::dateRange($selected->start_date, $selected->end_date) }}, {{ $selected->venue }}</p>
+                    <p>{{ collect([Site::dateRange($selected->start_date, $selected->end_date), $selected->venue])->filter()->implode(', ') }}</p>
                 </div>
                 @if ($events->count() > 1)
                     <form class="filter" action="{{ url('gallery') }}">

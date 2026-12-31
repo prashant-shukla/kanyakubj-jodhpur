@@ -5,8 +5,11 @@ namespace Tests\Feature;
 use App\Filament\Pages\Settings\Settings;
 use App\Filament\Resources\CommitteeMemberResource\Pages\CreateCommitteeMember;
 use App\Filament\Resources\CommitteeMemberResource\Pages\EditCommitteeMember;
+use App\Filament\Resources\EventResource\Pages\CreateEvent;
+use App\Filament\Resources\EventResource\Pages\EditEvent;
 use App\Filament\Resources\MemberResource\Pages\CreateMember;
 use App\Filament\Resources\TenureResource\Pages\EditTenure;
+use App\Models\Event;
 use App\Filament\Widgets\PendingMembers;
 use App\Models\CommitteeMember;
 use App\Models\Member;
@@ -52,7 +55,7 @@ class AdminPanelTest extends TestCase
 
         Livewire::test(CreateCommitteeMember::class)->fillForm([
             'image' => UploadedFile::fake()->image('p.jpg'),
-            'name' => 'Asha', 'position' => 'Secretary', 'tenure_id' => $tenure->id, 'order_number' => 1,
+            'name' => 'Asha', 'position' => 'Secretary', 'mobile' => '9414158454', 'tenure_id' => $tenure->id, 'order_number' => 1,
             'social_media_links' => ['facebook' => 'https://facebook.com/asha'],
         ])->call('create')->assertHasNoFormErrors();
 
@@ -62,7 +65,27 @@ class AdminPanelTest extends TestCase
         Livewire::test(EditCommitteeMember::class, ['record' => $member->id])
             ->assertFormSet(['social_media_links.facebook' => 'https://facebook.com/asha']);
 
-        $this->get('/members')->assertOk()->assertSee('https://facebook.com/asha');
+        $this->get('/members')->assertOk()->assertSee('https://facebook.com/asha')->assertSee('9414158454');
+    }
+
+    public function test_event_can_be_saved_without_when_fields(): void
+    {
+        $this->actingAs(User::factory()->create());
+
+        Livewire::test(CreateEvent::class)->fillForm([
+            'title' => 'Milan', 'venue' => 'Hall',
+        ])->call('create')->assertHasNoFormErrors();
+
+        $event = Event::sole();
+        $this->assertNull($event->start_date);
+        $this->assertNull($event->end_date);
+        $this->assertNull($event->start_time);
+        $this->assertNull($event->end_time);
+
+        Livewire::test(EditEvent::class, ['record' => $event->id])
+            ->fillForm(['start_date' => null, 'end_date' => null, 'start_time' => null, 'end_time' => null])
+            ->call('save')
+            ->assertHasNoFormErrors();
     }
 
     public function test_member_can_be_added_without_photo_or_blood_group_and_approved(): void

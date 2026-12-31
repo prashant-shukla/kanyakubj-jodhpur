@@ -110,6 +110,10 @@ class Site
         $from = self::date($start);
         $to = self::date($end);
 
+        if ($from === '') {
+            return $to;
+        }
+
         return $to === '' || $from === $to ? $from : "$from – $to";
     }
 

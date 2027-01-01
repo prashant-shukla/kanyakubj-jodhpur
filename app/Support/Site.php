@@ -13,6 +13,12 @@ use Mpdf\QrCode\QrCode;
  */
 class Site
 {
+    /** Whether a part of the site is switched on, see FEATURE_... in .env. */
+    public static function has(string $feature): bool
+    {
+        return (bool) config("samaj.features.$feature");
+    }
+
     public static function name(): string
     {
         return __(setting('community.name') ?: config('samaj.name'));

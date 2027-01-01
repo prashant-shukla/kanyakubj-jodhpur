@@ -37,6 +37,11 @@ class BusinessResource extends Resource
         return 'Waiting for approval';
     }
 
+    public static function canAccess(): bool
+    {
+        return Site::has('business') && parent::canAccess();
+    }
+
     public static function canCreate(): bool
     {
         return false;

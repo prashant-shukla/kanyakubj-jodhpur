@@ -19,6 +19,7 @@ use App\Http\Controllers\MemberDirectoryController;
 use App\Http\Controllers\MemberEventController;
 use App\Http\Controllers\MembershipController;
 use App\Http\Controllers\TributeController;
+use App\Http\Middleware\FeatureOn;
 use App\Http\Middleware\MemberLogin;
 use App\Http\Middleware\SetSiteLocale;
 use Illuminate\Support\Facades\Route;
@@ -27,8 +28,8 @@ use Illuminate\Support\Facades\Route;
 Route::post('/payments/cashfree/webhook', [MembershipController::class, 'webhook'])->middleware('throttle:300,1');
 
 // Members and admins both look at these, each with their own login; the controller checks who may
-Route::get('/matrimonial-photo/{id}', [MatchController::class, 'photo'])->whereNumber('id');
-Route::get('/business-photo/{id}', [BusinessController::class, 'photo'])->whereNumber('id');
+Route::get('/matrimonial-photo/{id}', [MatchController::class, 'photo'])->whereNumber('id')->middleware(FeatureOn::class.':matrimonial');
+Route::get('/business-photo/{id}', [BusinessController::class, 'photo'])->whereNumber('id')->middleware(FeatureOn::class.':business');
 
 Route::middleware(SetSiteLocale::class)->group(function () {
     Route::get('/', [HomeController::class, 'index']);
@@ -49,8 +50,10 @@ Route::middleware(SetSiteLocale::class)->group(function () {
     Route::get('/card/{number}/{code}', MemberCardController::class)->middleware('throttle:60,1');
 
     // Business directory
-    Route::get('/business', [BusinessController::class, 'index']);
-    Route::get('/business/{id}', [BusinessController::class, 'show'])->whereNumber('id');
+    Route::middleware(FeatureOn::class.':business')->group(function () {
+        Route::get('/business', [BusinessController::class, 'index']);
+        Route::get('/business/{id}', [BusinessController::class, 'show'])->whereNumber('id');
+    });
 
     Route::get('/registration-success', [MemberAccountController::class, 'registered']);
     Route::get('/registration-success/pdf', [MemberAccountController::class, 'registeredPdf'])->middleware('throttle:20,1');
@@ -82,22 +85,26 @@ Route::middleware(SetSiteLocale::class)->group(function () {
         Route::get('/account/messages/{id}', [MemberConnectController::class, 'conversation'])->whereNumber('id');
         Route::post('/account/messages/{id}', [MemberConnectController::class, 'send'])->whereNumber('id')->middleware('throttle:20,1');
         Route::post('/account/number-requests/{link}', [MemberConnectController::class, 'answerNumber'])->whereNumber('link');
-        Route::get('/account/matrimonial', [MatchController::class, 'index']);
-        Route::get('/account/matrimonial/mine', [MatchController::class, 'mine']);
-        Route::get('/account/matrimonial/new', [MatchController::class, 'form']);
-        Route::post('/account/matrimonial/new', [MatchController::class, 'save'])->middleware('throttle:20,1');
-        Route::get('/account/matrimonial/{id}', [MatchController::class, 'show'])->whereNumber('id');
-        Route::get('/account/matrimonial/{id}/edit', [MatchController::class, 'form'])->whereNumber('id');
-        Route::post('/account/matrimonial/{id}/edit', [MatchController::class, 'save'])->whereNumber('id')->middleware('throttle:20,1');
-        Route::post('/account/matrimonial/{id}/change', [MatchController::class, 'change'])->whereNumber('id');
-        Route::post('/account/matrimonial/{id}/interest', [MatchController::class, 'interest'])->whereNumber('id')->middleware('throttle:20,1');
-        Route::post('/account/matrimonial/interests/{id}', [MatchController::class, 'answer'])->whereNumber('id');
-        Route::get('/account/business', [BusinessController::class, 'mine']);
-        Route::get('/account/business/new', [BusinessController::class, 'form']);
-        Route::post('/account/business/new', [BusinessController::class, 'save'])->middleware('throttle:20,1');
-        Route::get('/account/business/{id}/edit', [BusinessController::class, 'form'])->whereNumber('id');
-        Route::post('/account/business/{id}/edit', [BusinessController::class, 'save'])->whereNumber('id')->middleware('throttle:20,1');
-        Route::post('/account/business/{id}/change', [BusinessController::class, 'change'])->whereNumber('id');
+        Route::middleware(FeatureOn::class.':matrimonial')->group(function () {
+            Route::get('/account/matrimonial', [MatchController::class, 'index']);
+            Route::get('/account/matrimonial/mine', [MatchController::class, 'mine']);
+            Route::get('/account/matrimonial/new', [MatchController::class, 'form']);
+            Route::post('/account/matrimonial/new', [MatchController::class, 'save'])->middleware('throttle:20,1');
+            Route::get('/account/matrimonial/{id}', [MatchController::class, 'show'])->whereNumber('id');
+            Route::get('/account/matrimonial/{id}/edit', [MatchController::class, 'form'])->whereNumber('id');
+            Route::post('/account/matrimonial/{id}/edit', [MatchController::class, 'save'])->whereNumber('id')->middleware('throttle:20,1');
+            Route::post('/account/matrimonial/{id}/change', [MatchController::class, 'change'])->whereNumber('id');
+            Route::post('/account/matrimonial/{id}/interest', [MatchController::class, 'interest'])->whereNumber('id')->middleware('throttle:20,1');
+            Route::post('/account/matrimonial/interests/{id}', [MatchController::class, 'answer'])->whereNumber('id');
+        });
+        Route::middleware(FeatureOn::class.':business')->group(function () {
+            Route::get('/account/business', [BusinessController::class, 'mine']);
+            Route::get('/account/business/new', [BusinessController::class, 'form']);
+            Route::post('/account/business/new', [BusinessController::class, 'save'])->middleware('throttle:20,1');
+            Route::get('/account/business/{id}/edit', [BusinessController::class, 'form'])->whereNumber('id');
+            Route::post('/account/business/{id}/edit', [BusinessController::class, 'save'])->whereNumber('id')->middleware('throttle:20,1');
+            Route::post('/account/business/{id}/change', [BusinessController::class, 'change'])->whereNumber('id');
+        });
         Route::get('/account/membership', [MembershipController::class, 'index']);
         Route::post('/account/membership', [MembershipController::class, 'start'])->middleware('throttle:10,1');
         Route::get('/account/membership/pay/{order}', [MembershipController::class, 'pay']);

@@ -158,7 +158,7 @@ class Member extends Authenticatable
 
     public function canUseMatrimonial(): bool
     {
-        return $this->isPaidMember();
+        return Site::has('matrimonial') && $this->isPaidMember();
     }
 
     /** Interests from other families that wait for an answer, for the badge on the tab. */

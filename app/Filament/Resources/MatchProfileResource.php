@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\MatchProfileResource\Pages;
 use App\Models\MatchProfile;
+use App\Support\Site;
 use Filament\Forms;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
@@ -34,6 +35,11 @@ class MatchProfileResource extends Resource
     public static function getNavigationBadgeTooltip(): ?string
     {
         return 'Waiting for approval';
+    }
+
+    public static function canAccess(): bool
+    {
+        return Site::has('matrimonial') && parent::canAccess();
     }
 
     public static function canCreate(): bool

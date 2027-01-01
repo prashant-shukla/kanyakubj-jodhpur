@@ -13,7 +13,7 @@
             <div>
                 <h2>{{ __('महत्वपूर्ण लिंक') }}</h2>
                 <ul class="links">
-                    @foreach (['/' => __('मुखपृष्ठ'), 'about' => __('परिचय'), 'events' => __('कार्यक्रम'), 'festivals' => __('व्रत-त्योहार'), 'members' => __('कार्यकारिणी'), 'members-details' => __('सदस्य सूची'), 'business' => __('व्यापार सूची'), 'gallery' => __('गैलरी'), 'achievers' => __('गौरव पल'), 'tribute' => __('श्रद्धांजलि'), 'download' => __('डाउनलोड'), 'contact' => __('संपर्क')] as $path => $label)
+                    @foreach (array_filter(['/' => __('मुखपृष्ठ'), 'about' => __('परिचय'), 'events' => __('कार्यक्रम'), 'festivals' => __('व्रत-त्योहार'), 'members' => __('कार्यकारिणी'), 'members-details' => __('सदस्य सूची'), 'business' => Site::has('business') ? __('व्यापार सूची') : null, 'gallery' => __('गैलरी'), 'achievers' => __('गौरव पल'), 'tribute' => __('श्रद्धांजलि'), 'download' => __('डाउनलोड'), 'contact' => __('संपर्क')]) as $path => $label)
                         <li><a href="{{ url($path) }}">{{ $label }}</a></li>
                     @endforeach
                 </ul>

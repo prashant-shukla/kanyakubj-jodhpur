@@ -124,7 +124,7 @@ class MemberAlert
         self::send($member, fn () => [
             'title' => $ended ? __('आपकी वार्षिक सदस्यता समाप्त हो गई है') : __('आपकी वार्षिक सदस्यता :date को समाप्त होगी', ['date' => Site::date($member->membership_until)]),
             'lines' => [$ended
-                ? __('सदस्यता :date तक थी। विवाह संबंध जैसी सुविधाएँ फिर से पाने के लिए नवीनीकरण करें।', ['date' => Site::date($member->membership_until)])
+                ? __(Site::has('matrimonial') ? 'सदस्यता :date तक थी। विवाह संबंध जैसी सुविधाएँ फिर से पाने के लिए नवीनीकरण करें।' : 'सदस्यता :date तक थी। सशुल्क सदस्यों की सुविधाएँ फिर से पाने के लिए नवीनीकरण करें।', ['date' => Site::date($member->membership_until)])
                 : __('अभी नवीनीकरण करने पर नया वर्ष मौजूदा सदस्यता समाप्त होने के बाद शुरू होगा।')],
             'button' => __('नवीनीकरण करें'),
             'path' => '/account/membership',

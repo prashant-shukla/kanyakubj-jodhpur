@@ -781,5 +781,7 @@
     ":date को समाप्त": "Ended on :date",
     "समाज के स्वीकृत सदस्य, शुल्क बाकी": "Approved member, fee not paid",
     "जाँच का समय": "Checked at",
-    "फ़ोटो और नाम को कार्ड दिखाने वाले व्यक्ति से मिलाएँ।": "Compare the photo and name with the person showing the card."
+    "फ़ोटो और नाम को कार्ड दिखाने वाले व्यक्ति से मिलाएँ।": "Compare the photo and name with the person showing the card.",
+    "नए संदेश, नंबर के अनुरोध, समिति के निर्णय और सदस्यता नवीनीकरण की सूचना ईमेल पर पाएँ। आपका ईमेल दूसरे सदस्यों को नहीं दिखता।": "Get an email about new messages, number requests, committee decisions and membership renewal. Other members do not see your email.",
+    "सदस्यता :date तक थी। सशुल्क सदस्यों की सुविधाएँ फिर से पाने के लिए नवीनीकरण करें।": "It was valid until :date. Renew to use the features for paid members again."
 }

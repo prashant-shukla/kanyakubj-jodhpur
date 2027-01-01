@@ -33,6 +33,12 @@ return [
         'शाखा कोड' => '26001',
     ],
 
+    // Parts of the site that can be switched off in .env. Their saved data stays and comes back when switched on again.
+    'features' => [
+        'business' => filter_var(env('FEATURE_BUSINESS', true), FILTER_VALIDATE_BOOL),
+        'matrimonial' => filter_var(env('FEATURE_MATRIMONIAL', true), FILTER_VALIDATE_BOOL),
+    ],
+
     // NexaChat bot shown on the public pages. Leave empty for no chat.
     'chatbot_id' => env('NEXACHAT_BOT_ID'),
 

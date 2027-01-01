@@ -11,6 +11,9 @@
         'download' => __('डाउनलोड'),
         'contact' => __('संपर्क'),
     ];
+    if (! Site::has('business')) {
+        unset($links['business']);
+    }
 @endphp
 <div class="topbar">
     <div class="in">

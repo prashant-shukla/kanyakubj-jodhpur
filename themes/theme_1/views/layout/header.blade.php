@@ -3,12 +3,9 @@
     $links = [
         '/' => __('मुखपृष्ठ'),
         'about' => __('परिचय'),
-        'events' => __('कार्यक्रम'),
-        'festivals' => __('व्रत-त्योहार'),
         'members' => __('कार्यकारिणी'),
         'members-details' => __('सदस्य'),
         'business' => __('व्यापार'),
-        'gallery' => __('गैलरी'),
         'achievers' => __('गौरव पल'),
         'tribute' => __('श्रद्धांजलि'),
         'download' => __('डाउनलोड'),
@@ -58,7 +55,6 @@
                 <li class="phone-only"><a href="{{ url($loggedIn ? 'account' : 'login') }}" @if (request()->is('account*', 'login')) aria-current="page" @endif>{{ $loggedIn ? __('मेरा खाता') : __('सदस्य लॉगिन') }}</a></li>
             </ul>
             <div class="actions">
-                <button class="btn small ghost" type="button" data-open="donate">{{ __('दान करें') }}</button>
                 <a class="btn small" href="{{ url('register') }}">{{ __('सदस्य बनें') }}</a>
             </div>
         </nav>

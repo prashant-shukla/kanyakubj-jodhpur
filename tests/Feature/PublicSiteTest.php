@@ -104,6 +104,9 @@ class PublicSiteTest extends TestCase
 
     public function test_event_dates_and_times_appear_only_when_filled(): void
     {
+        // The home page lists upcoming events only, so the clock must stay before the event.
+        $this->travelTo('2026-12-30 09:00:00');
+
         Event::create(['title' => 'बिना तिथि', 'venue' => 'सभागार']);
         Event::create(['title' => 'पूरी तिथि', 'venue' => 'मंदिर', 'start_date' => '2026-12-31', 'end_date' => '2026-12-31', 'start_time' => '10:00', 'end_time' => '12:00']);
 
@@ -215,6 +218,29 @@ class PublicSiteTest extends TestCase
             ->assertSee('people-office', false)
             ->assertSee('data-lightbox', false)
             ->assertSee('id="lightbox"', false);
+    }
+
+    public function test_tribute_shows_both_dates_and_year_links(): void
+    {
+        Tribute::create(['name' => 'Both Dates', 'd_o_b' => '1940-01-05', 'd_o_d' => '2024-02-01', 'description' => 'x', 'is_approved' => true]);
+        Tribute::create(['name' => 'One Date', 'd_o_d' => '2023-03-02', 'description' => 'x', 'is_approved' => true]);
+
+        $this->get('/tribute?year=2024&lang=en')->assertOk()
+            ->assertSee('<p class="dates">5 January 1940 – 1 February 2024</p>', false)
+            ->assertSee('tribute?year=2023"', false)
+            ->assertSee('year=2024" aria-current="page"', false)
+            ->assertDontSee('<select', false);
+        $this->get('/tribute?year=2023&lang=en')->assertSee('<p class="dates">2 March 2023</p>', false);
+    }
+
+    public function test_members_tenure_links_open_the_right_tenure(): void
+    {
+        Tenure::create(['title' => 'पदाधिकारी (2023-2024)', 'status' => true]);
+        Tenure::create(['title' => 'संस्थापक', 'status' => true]);
+
+        $html = $this->get('/members')->assertOk()->assertDontSee('<select', false)->getContent();
+        preg_match('/href="([^"]*members\?tenure=[^"]*2023[^"]*)"/', $html, $link);
+        $this->get(html_entity_decode($link[1]))->assertSee('<h2>पदाधिकारी (2023-2024)</h2>', false);
     }
 
     public function test_family_can_register_with_only_the_required_fields(): void

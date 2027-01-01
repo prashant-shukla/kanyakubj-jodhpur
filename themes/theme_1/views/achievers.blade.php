@@ -10,18 +10,11 @@
             <p class="notice" role="status">@svg('heroicon-o-check-circle', 'ico') {{ session('success') }}</p>
         @endif
         @if ($achievers->isNotEmpty())
-            <div class="head row">
+            @if ($years->count() > 1)
+                @include('partials.choices', ['path' => 'achievers', 'param' => 'year', 'label' => __('वर्ष चुनें'), 'options' => $years, 'selected' => $selectedYear])
+            @endif
+            <div class="head">
                 <h2>{{ __('वर्ष') }} {{ $selectedYear }}</h2>
-                @if ($years->count() > 1)
-                    <form class="filter" action="{{ url('achievers') }}">
-                        <label for="year">{{ __('वर्ष चुनें') }}</label>
-                        <select class="select" id="year" name="year" data-submit>
-                            @foreach ($years as $year)
-                                <option @selected($year == $selectedYear)>{{ $year }}</option>
-                            @endforeach
-                        </select>
-                    </form>
-                @endif
             </div>
             <div class="people people-rect people-office">
                 @foreach ($achievers as $achiever)

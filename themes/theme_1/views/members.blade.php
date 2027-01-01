@@ -7,21 +7,14 @@
 
     <section class="band">
         @if ($tenure)
-            <div class="head row">
+            @if ($tenures->count() > 1)
+                @include('partials.choices', ['path' => 'members', 'param' => 'tenure', 'label' => __('कार्यकाल चुनें'), 'options' => $tenures->pluck('title'), 'selected' => $tenure->title])
+            @endif
+            <div class="head">
                 <div>
                     <h2>{{ $tenure->title }}</h2>
                     @if ($tenure->description)<p>{{ $tenure->description }}</p>@endif
                 </div>
-                @if ($tenures->count() > 1)
-                    <form class="filter" action="{{ url('members') }}">
-                        <label for="tenure">{{ __('कार्यकाल चुनें') }}</label>
-                        <select class="select" id="tenure" name="tenure" data-submit>
-                            @foreach ($tenures as $option)
-                                <option @selected($option->is($tenure))>{{ $option->title }}</option>
-                            @endforeach
-                        </select>
-                    </form>
-                @endif
             </div>
         @endif
 

@@ -2,7 +2,9 @@
 @section('title', __('श्रद्धांजलि'))
 @php
     use App\Support\Site;
-    $span = fn ($t) => $t->d_o_b ? substr($t->d_o_b, 0, 4).' – '.substr($t->d_o_d, 0, 4) : substr($t->d_o_d, 0, 4);
+    // Birth and passing dates when both are known, otherwise only the date of passing
+    $day = fn ($date) => \Carbon\Carbon::parse($date)->translatedFormat('j F Y');
+    $dates = fn ($t) => ($t->d_o_b ? $day($t->d_o_b).' – ' : '').$day($t->d_o_d);
 @endphp
 
 @section('main-section')
@@ -13,20 +15,13 @@
             <p class="notice" role="status">@svg('heroicon-o-check-circle', 'ico') {{ session('success') }}</p>
         @endif
         @if ($tributes->isNotEmpty())
-            <div class="head row">
+            @if ($years->count() > 1)
+                @include('partials.choices', ['path' => 'tribute', 'param' => 'year', 'label' => __('वर्ष चुनें'), 'options' => $years, 'selected' => $selectedYear])
+            @endif
+            <div class="head">
                 <h2>{{ __('स्मृति वर्ष') }} {{ $selectedYear }}</h2>
-                @if ($years->count() > 1)
-                    <form class="filter" action="{{ url('tribute') }}">
-                        <label for="year">{{ __('वर्ष चुनें') }}</label>
-                        <select class="select" id="year" name="year" data-submit>
-                            @foreach ($years as $year)
-                                <option @selected($year == $selectedYear)>{{ $year }}</option>
-                            @endforeach
-                        </select>
-                    </form>
-                @endif
             </div>
-            <div class="people people-rect people-office">
+            <div class="people people-rect people-office garlanded">
                 @foreach ($tributes as $tribute)
                     @php $photo = $tribute->image ? Site::media($tribute->image) : null; @endphp
                     <article class="person">
@@ -37,9 +32,9 @@
                         @else
                             @include('partials.portrait', ['path' => $tribute->image, 'name' => $tribute->name])
                         @endif
-                        <button class="tribute-caption" type="button" data-open="tribute" data-set-t_name="{{ $tribute->name }}" data-set-t_dates="{{ $tribute->d_o_b ? Site::date($tribute->d_o_b).' – ' : '' }}{{ Site::date($tribute->d_o_d) }}" data-set-t_text="{{ $tribute->description }}" data-set-t_image="{{ $photo }}">
+                        <button class="tribute-caption" type="button" data-open="tribute" data-set-t_name="{{ $tribute->name }}" data-set-t_dates="{{ $dates($tribute) }}" data-set-t_text="{{ $tribute->description }}" data-set-t_image="{{ $photo }}">
                             <h3>{{ $tribute->name }}</h3>
-                            <p>{{ $span($tribute) }}</p>
+                            <p class="dates">{{ $dates($tribute) }}</p>
                         </button>
                     </article>
                 @endforeach

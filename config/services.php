@@ -35,4 +35,11 @@ return [
         ],
     ],
 
+    // Keys from merchant.cashfree.com > Developers > API keys. Mode is "sandbox" for tests or "production" for real money.
+    'cashfree' => [
+        'app_id' => env('CASHFREE_APP_ID'),
+        'secret' => env('CASHFREE_SECRET_KEY'),
+        'mode' => env('CASHFREE_MODE', 'sandbox'),
+    ],
+
 ];

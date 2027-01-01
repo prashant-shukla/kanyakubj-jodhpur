@@ -1,5 +1,5 @@
 @php use App\Support\Site; @endphp
-<div class="portrait">
+<div class="portrait {{ ($framed ?? false) ? 'framed' : '' }}">
     @if ($path)
         <img src="{{ Site::media($path) }}" alt="{{ $name }}" loading="lazy">
     @else

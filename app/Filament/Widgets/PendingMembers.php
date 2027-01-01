@@ -37,7 +37,7 @@ class PendingMembers extends TableWidget
                     ->icon('heroicon-m-check')
                     ->color('success')
                     ->requiresConfirmation()
-                    ->modalDescription('Their name, photo, gotra, aspad and occupation will appear on the website. Contact and family details stay private.')
+                    ->modalDescription('Their name, photo, gotra, aspad and occupation will appear on the website. Other logged-in members also see their address, birthday and family. Mobile and blood group stay hidden until the member allows it.')
                     ->action(function (Member $record) {
                         $record->update(['is_active' => true]);
                         Notification::make()->title("{$record->full_name} approved")->success()->send();

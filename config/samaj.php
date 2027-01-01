@@ -22,6 +22,9 @@ return [
         'link' => 'upi://pay?mc=8661&pa=yespay.jodsjccb00019@yesbankltd&pn=KANYAKUBJ%20BRAHMAN%20SAMAJ%20JODHPUR',
     ],
 
+    // Membership fees in rupees, until an admin sets others.
+    'fees' => ['annual' => 501, 'lifetime' => 5100],
+
     'bank' => [
         'बैंक का नाम' => 'Jodhpur Central District Co-op Bank Ltd',
         'खाताधारक' => 'Kanya Kubj Brahman Samaj Jodhpur',

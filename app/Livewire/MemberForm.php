@@ -30,6 +30,12 @@ class MemberForm extends Component implements HasForms
         $this->form->fill();
     }
 
+    /** The member being edited; nobody on the registration form. */
+    protected function member(): ?Member
+    {
+        return null;
+    }
+
     public function form(Form $form): Form
     {
         return $form
@@ -53,7 +59,7 @@ class MemberForm extends Component implements HasForms
                     ->nextAction(fn (Action $action) => $action->label(Site::label('आगे / Next'))->color('primary')->size('lg'))
                     ->previousAction(fn (Action $action) => $action->label(Site::label('पीछे / Back'))->size('lg'))
                     ->submitAction(new HtmlString(
-                        '<button type="submit" class="btn" wire:loading.attr="disabled" wire:target="submit">'.Site::label('आवेदन जमा करें / Submit').'</button>'
+                        '<button type="submit" class="btn" x-bind:disabled="uploading" wire:loading.attr="disabled" wire:target="submit">'.Site::label('आवेदन जमा करें / Submit').'</button>'
                     )),
             ]);
     }
@@ -72,7 +78,7 @@ class MemberForm extends Component implements HasForms
             TextInput::make('first_name')->label(Site::label('प्रथम नाम / First Name'))->required()->maxLength(255),
             TextInput::make('last_name')->label(Site::label('उपनाम / Last Name'))->required()->maxLength(255),
             DatePicker::make('dob')->label(Site::label('जन्मतिथि / Date of Birth'))->required()->maxDate(today())
-                ->helperText(__('सही तिथि भरें। यही आपका पहला पासवर्ड होगी।')),
+                ->helperText($this->member() ? null : __('सही तिथि भरें। यही आपका पहला पासवर्ड होगी।')),
             TextInput::make('father_name')->label(Site::label('पिता का नाम / Father\'s Name'))->maxLength(255),
             TextInput::make('mobile')
                 ->label(Site::label('मोबाइल नंबर / Mobile'))
@@ -81,7 +87,7 @@ class MemberForm extends Component implements HasForms
                 ->regex('/^[6-9]\d{9}$/')
                 ->validationMessages(['regex' => __('10 अंकों का मोबाइल नंबर लिखें।')])
                 ->helperText(__('10 अंक। यही नंबर लॉगिन के लिए आपका यूज़रनेम होगा।'))
-                ->unique(Member::class, 'mobile'),
+                ->unique(Member::class, 'mobile', ignorable: fn () => $this->member()),
             TextInput::make('occupation')->label(Site::label('व्यवसाय / Occupation'))->maxLength(255),
             Select::make('gotra')->label(Site::label('गोत्र / Gotra'))->options(array_map(Site::label(...), Member::GOTRAS))->required(),
             TextInput::make('aspad')->label(Site::label('अस्पद / Aspad'))->maxLength(255),

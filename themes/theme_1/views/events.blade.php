@@ -25,7 +25,9 @@
                             @include('partials.event-facts')
                             @if ($event->description)<p>{{ $event->description }}</p>@endif
                             <div class="actions">
-                                @if ($key === 'up')
+                                @if ($key === 'up' && auth('member')->check() && $event->isScheduled())
+                                    <a class="btn" href="{{ url('account/events') }}">{{ __('पंजीकरण करें') }}</a>
+                                @elseif ($key === 'up')
                                     <button class="btn" type="button" data-open="event-form" data-set-event_id="{{ $event->id }}" data-set-event_title="{{ $event->title }}">{{ __('पंजीकरण करें') }}</button>
                                 @elseif ($event->galleries_count)
                                     <a class="btn ghost" href="{{ url('gallery') }}?{{ http_build_query(['event' => $event->title]) }}">{{ __('तस्वीरें देखें') }}</a>

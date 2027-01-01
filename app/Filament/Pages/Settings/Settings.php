@@ -62,6 +62,15 @@ class Settings extends BaseSettings
                                 ->label('Google Maps embed link')
                                 ->helperText('Google Maps > Share > Embed a map: paste the code or its link'),
                         ]),
+                    Tabs\Tab::make('Membership')
+                        ->schema([
+                            TextInput::make('membership.annual_fee')->integer()->minValue(1)->maxValue(500000)->prefix('₹')
+                                ->label('Annual fee')->placeholder(config('samaj.fees.annual'))
+                                ->helperText('Leave empty for ₹'.config('samaj.fees.annual').'. A new amount applies to payments started after you save.'),
+                            TextInput::make('membership.lifetime_fee')->integer()->minValue(1)->maxValue(500000)->prefix('₹')
+                                ->label('Lifetime fee')->placeholder(config('samaj.fees.lifetime'))
+                                ->helperText('Leave empty for ₹'.config('samaj.fees.lifetime').'.'),
+                        ]),
                     Tabs\Tab::make('Date & time')
                         ->schema([
                             Select::make('time.date_format')

@@ -4,14 +4,56 @@
 
 @section('main-section')
     <section class="band">
-        @if (session('success'))
-            <p class="notice" role="status">@svg('heroicon-o-check-circle', 'ico') {{ session('success') }}</p>
+        @include('partials.account-nav')
+        @if ($update?->isPending())
+            <div class="notice wait">
+                @svg('heroicon-o-clock', 'ico')
+                <div><b>{{ __('आपका बदलाव का अनुरोध समिति के पास है।') }}</b><br>{{ implode(', ', $update->changedLabels()) }}</div>
+                <form action="{{ url('account/edit/withdraw') }}" method="POST">@csrf<button class="btn ghost small" type="submit">{{ __('अनुरोध वापस लें') }}</button></form>
+            </div>
+        @elseif ($update?->status === 'declined')
+            <div class="notice bad">@svg('heroicon-o-x-circle', 'ico') <div><b>{{ __('समिति ने आपका पिछला बदलाव स्वीकार नहीं किया।') }}</b><br>{{ __('कारण') }}: {{ $update->note }}</div></div>
+        @elseif ($update?->reviewed_at?->gt(now()->subDays(30)))
+            <p class="notice">@svg('heroicon-o-check-circle', 'ico') {{ __('समिति ने आपका बदलाव स्वीकार कर लिया है।') }}</p>
         @endif
-        <div class="split top" style="grid-template-columns:minmax(0,300px) minmax(0,1fr)" id="member">
-            @include('partials.portrait', ['path' => $member->avatar, 'name' => $member->full_name])
+        @if ($member->daysToBirthday() === 0)
+            <p class="notice">@svg('heroicon-o-cake', 'ico') {{ __('जन्मदिन की हार्दिक शुभकामनाएँ! समाज की ओर से आपको ढेरों आशीर्वाद।') }}</p>
+        @endif
+        @if ($notices->isNotEmpty())
+            <div class="bulletin">
+                <h2>@svg('heroicon-o-megaphone', 'ico') {{ __('समिति की सूचनाएँ') }}</h2>
+                @foreach ($notices as $notice)
+                    <article>
+                        <h3>{{ $notice->title }}</h3>
+                        @if ($notice->body)<p>{!! nl2br(e($notice->body)) !!}</p>@endif
+                        <small>{{ Site::date($notice->created_at->copy()->setTimezone(config('samaj.timezone'))) }}</small>
+                    </article>
+                @endforeach
+            </div>
+        @endif
+        <div class="split top profile">
+            <div class="side">
+                @include('partials.portrait', ['path' => $member->avatar, 'name' => $member->full_name, 'framed' => true])
+                <h2>{{ __('सदस्यता कार्ड') }}</h2>
+                @include('partials.member-card')
+                @if ($member->is_active)
+                    <a class="btn" href="{{ url('account/card') }}">@svg('heroicon-o-arrow-down-tray', 'ico') {{ __('कार्ड डाउनलोड करें') }}</a>
+                @else
+                    <p>{{ __('समिति की स्वीकृति मिलते ही आप यह कार्ड डाउनलोड कर सकेंगे।') }}</p>
+                @endif
+            </div>
             <div>
                 <h1>{{ $member->full_name }}</h1>
-                <p style="margin-bottom:18px">{{ $member->is_active ? __('आपकी सदस्यता स्वीकृत है।') : __('आपका आवेदन समिति की स्वीकृति की प्रतीक्षा में है।') }}</p>
+                <p style="margin-bottom:18px">{{ $member->is_active ? __('आपकी सदस्यता स्वीकृत है।') : __('आपका आवेदन समिति की स्वीकृति की प्रतीक्षा में है।') }}@if ($member->hasPaidMembership()) <span class="verified">@svg('heroicon-s-check-badge', 'ico')</span> {{ $member->membershipLabel() }}@elseif ($member->is_active) <a href="{{ url('account/membership') }}">{{ __('सदस्यता शुल्क दें') }}</a>@endif</p>
+                @php $missing = $member->missingDetails(); @endphp
+                @if ($missing && ! $update?->isPending())
+                    @php $done = $member->completeness(); @endphp
+                    <div class="complete">
+                        <label for="done">{{ __('आपकी जानकारी :percent% पूरी है', ['percent' => $done]) }}</label>
+                        <progress id="done" max="100" value="{{ $done }}">{{ $done }}%</progress>
+                        <p>{{ __('यह जोड़ना बाकी है') }}: {{ implode(', ', $missing) }}. <a href="{{ url('account/edit') }}">{{ __('अभी जोड़ें') }}</a></p>
+                    </div>
+                @endif
                 <dl class="record">
                     @foreach ($member->details() as $label => $value)
                         <div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>
@@ -25,12 +67,21 @@
                         @endforeach
                     </dl>
                 @endif
-                <p style="margin-top:18px">{{ __('कोई जानकारी बदलनी हो तो समिति से संपर्क करें।') }}</p>
                 <div class="actions" style="margin-top:24px">
-                    <a class="btn" href="{{ url('account/pdf') }}">@svg('heroicon-o-arrow-down-tray', 'ico') {{ __('आवेदन की PDF डाउनलोड करें') }}</a>
-                    <a class="btn ghost" href="{{ url('account/password') }}">{{ __('पासवर्ड बदलें') }}</a>
+                    @unless ($update?->isPending())<a class="btn" href="{{ url('account/edit') }}">@svg('heroicon-o-pencil-square', 'ico') {{ __('जानकारी बदलें') }}</a>@endunless
+                    <a class="btn ghost" href="{{ url('account/pdf') }}">@svg('heroicon-o-arrow-down-tray', 'ico') {{ __('आवेदन की PDF डाउनलोड करें') }}</a>
                     <form action="{{ url('logout') }}" method="POST">@csrf<button class="btn ghost" type="submit">{{ __('लॉगआउट') }}</button></form>
                 </div>
+                <form class="login-card checks" action="{{ url('account/sharing') }}" method="POST">
+                    @csrf
+                    <h2>{{ __('दूसरे सदस्यों को क्या दिखे') }}</h2>
+                    <p>{{ __('लॉगिन किए हुए स्वीकृत सदस्य आपकी बाकी जानकारी देख सकते हैं। मोबाइल, फ़ोन नंबर और ब्लड ग्रुप तभी दिखेंगे जब आप यहाँ अनुमति दें। जन्म का वर्ष किसी को नहीं दिखता।') }}</p>
+                    <label><input type="checkbox" name="show_contact" value="1" @checked($member->show_contact)> {{ __('मेरा मोबाइल और फ़ोन नंबर दिखाएँ') }}</label>
+                    <label><input type="checkbox" name="show_blood" value="1" @checked($member->show_blood)> {{ __('मेरा और परिवार का ब्लड ग्रुप दिखाएँ') }}</label>
+                    <label><input type="checkbox" name="blood_donor" value="1" @checked($member->blood_donor)> {{ __('मैं रक्तदान के लिए तैयार हूँ: मेरा ब्लड ग्रुप और मोबाइल नंबर दिखाएँ') }}</label>
+                    @unless ($member->blood_group)<p>{{ __('आपका ब्लड ग्रुप दर्ज नहीं है। रक्तदाता सूची के लिए उसे "जानकारी बदलें" से जोड़ें।') }}</p>@endunless
+                    <button class="btn small" type="submit">{{ __('पसंद सहेजें') }}</button>
+                </form>
             </div>
         </div>
     </section>

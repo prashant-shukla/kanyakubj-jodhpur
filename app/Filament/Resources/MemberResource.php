@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\MemberResource\Pages;
 use App\Models\Member;
+use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
@@ -44,7 +45,7 @@ class MemberResource extends Resource
                 ->columns(1)
                 ->schema([
                     Forms\Components\Placeholder::make('member_no')->label('Member ID')->content(fn (?Member $record) => $record?->member_no)->hiddenOn('create'),
-                    Forms\Components\Toggle::make('is_active')->label('Approved')->helperText('Approved members are listed on the website with name, photo, gotra, aspad and occupation only.'),
+                    Forms\Components\Toggle::make('is_active')->label('Approved')->helperText('The public website shows only name, photo, gotra, aspad and occupation. Other approved members also see address, birthday and family after logging in; mobile and blood group only if this member allows it.'),
                 ]),
             Forms\Components\Section::make('मुखिया / Head of family')
                 ->columns(2)
@@ -113,11 +114,17 @@ class MemberResource extends Resource
                 Tables\Columns\TextColumn::make('gotra_label')->visibleFrom('sm')->label('Gotra')->sortable(['gotra']),
                 Tables\Columns\TextColumn::make('family_count')->visibleFrom('sm')->label('Family')->state(fn (Member $record) => count($record->other_members ?? []))->alignEnd(),
                 Tables\Columns\TextColumn::make('created_at')->visibleFrom('sm')->label('Applied')->since()->sortable(),
+                Tables\Columns\TextColumn::make('membership')->visibleFrom('sm')->badge()->color(fn (string $state) => $state === 'Not paid' ? 'gray' : 'success')
+                    ->state(fn (Member $record) => ! $record->hasPaidMembership() ? 'Not paid' : ($record->membership_plan === 'lifetime' ? 'Lifetime' : 'Until '.Carbon::parse($record->membership_until)->format('j M Y'))),
                 Tables\Columns\ToggleColumn::make('is_active')->label('Approved'),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([
                 Tables\Filters\SelectFilter::make('gotra')->options(Member::GOTRAS)->searchable(),
+                Tables\Filters\TernaryFilter::make('paid')->label('Membership fee')->placeholder('All')->trueLabel('Paid')->falseLabel('Not paid')->queries(
+                    true: fn ($query) => $query->paid(),
+                    false: fn ($query) => $query->whereNotIn('id', Member::paid()->select('id')),
+                ),
                 Tables\Filters\SelectFilter::make('blood_group')->options(Member::BLOOD_GROUPS),
             ])
             ->actions([

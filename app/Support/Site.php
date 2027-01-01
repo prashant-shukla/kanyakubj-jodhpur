@@ -45,6 +45,12 @@ class Site
         return $path ? asset('storage/'.$path) : null;
     }
 
+    /** Membership fee in rupees, as set in Admin > Settings > Membership. */
+    public static function fee(string $plan): int
+    {
+        return (int) setting("membership.{$plan}_fee") ?: config("samaj.fees.$plan");
+    }
+
     public static function email(): string
     {
         return setting('contact.email') ?: config('samaj.email');

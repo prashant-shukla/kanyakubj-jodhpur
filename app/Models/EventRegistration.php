@@ -12,7 +12,7 @@ class EventRegistration extends Model
     use HasFactory;
 
     // Make sure these fields are fillable
-    protected $fillable = ['event_id', 'full_name', 'mobile', 'comments', 'attending'];
+    protected $fillable = ['event_id', 'member_id', 'full_name', 'mobile', 'comments', 'attending'];
 
     protected $casts = ['attending' => 'boolean'];
 

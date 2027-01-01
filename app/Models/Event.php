@@ -38,6 +38,18 @@ class Event extends Model
         return $query->finished(false)->orderByRaw('start_date is null')->orderBy('start_date');
     }
 
+    /** Upcoming for certain: it has a date, or an admin marked it as upcoming. An event nobody dated may be long over. */
+    public function scopeScheduled($query)
+    {
+        return $query->upcoming()->where(fn ($query) => $query
+            ->where('show_as', 'upcoming')->orWhereNotNull('start_date')->orWhereNotNull('end_date'));
+    }
+
+    public function isScheduled(): bool
+    {
+        return ! $this->isPast() && ($this->show_as === 'upcoming' || filled($this->start_date) || filled($this->end_date));
+    }
+
     public function scopePast($query)
     {
         return $query->finished()->orderByDesc('start_date');

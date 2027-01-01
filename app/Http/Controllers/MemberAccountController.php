@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Member;
+use App\Models\Notice;
 use App\Support\MemberPdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -75,12 +76,51 @@ class MemberAccountController extends Controller
 
     public function account()
     {
-        return view('account', ['member' => Auth::guard('member')->user()]);
+        $member = Auth::guard('member')->user();
+
+        return view('account', [
+            'member' => $member,
+            'update' => $member->updates()->latest('id')->first(),
+            'notices' => $member->is_active ? Notice::current()->limit(5)->get() : collect(),
+        ]);
     }
 
     public function accountPdf()
     {
         return MemberPdf::download(Auth::guard('member')->user());
+    }
+
+    /** The membership card is only for approved members. */
+    public function card()
+    {
+        $member = Auth::guard('member')->user();
+
+        return $member->is_active ? MemberPdf::card($member) : redirect('/account');
+    }
+
+    public function edit()
+    {
+        // One request at a time, so that an admin never approves something other than what they read.
+        return Auth::guard('member')->user()->updates()->pending()->exists() ? redirect('/account') : view('account-edit');
+    }
+
+    public function withdraw()
+    {
+        $update = Auth::guard('member')->user()->updates()->pending()->first();
+        $update?->withdraw();
+
+        return redirect('/account')->with('success', $update ? __('आपका अनुरोध वापस ले लिया गया है।') : null);
+    }
+
+    public function sharing(Request $request)
+    {
+        Auth::guard('member')->user()->update([
+            'show_contact' => $request->boolean('show_contact'),
+            'show_blood' => $request->boolean('show_blood'),
+            'blood_donor' => $request->boolean('blood_donor'),
+        ]);
+
+        return redirect('/account')->with('success', __('आपकी पसंद सहेज ली गई है।'));
     }
 
     public function passwordForm()

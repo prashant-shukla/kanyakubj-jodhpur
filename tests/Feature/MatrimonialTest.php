@@ -3,13 +3,16 @@
 namespace Tests\Feature;
 
 use App\Filament\Resources\MatchProfileResource\Pages\ListMatchProfiles;
+use App\Jobs\SendMemberAlert;
 use App\Models\MatchInterest;
 use App\Models\MatchProfile;
 use App\Models\Member;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\View;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -192,9 +195,170 @@ class MatrimonialTest extends TestCase
         $this->assertSame(1, MatchProfile::count());
     }
 
-    public function test_english_pages_have_no_hindi_left(): void
+    public function test_matches_are_compared_with_both_families_preferences_and_sorted(): void
+    {
+        $age = fn (int $years) => now()->subYears($years)->subDays(5)->toDateString();
+        $groom = $this->profile($this->ravi, ['first_name' => 'Aman', 'gender' => 'male', 'dob' => $age(28), 'gotra' => 'kashyap', 'pref_age_min' => 22, 'pref_age_max' => 26, 'pref_education' => 4, 'pref_diet' => 'veg', 'pref_manglik' => 'yes', 'pref_city' => 'Pali, jodhpur']);
+        $poor = $this->profile($this->asha, ['first_name' => 'Poorfit', 'dob' => $age(35), 'education_level' => 2, 'diet' => 'nonveg', 'manglik' => 'no', 'city' => 'Agra', 'gotra' => 'kashyap']);
+        $good = $this->profile($this->asha, ['first_name' => 'Goodfit', 'dob' => $age(24), 'education_level' => 5, 'diet' => 'veg', 'manglik' => 'partial', 'pref_age_max' => 27]);
+        $open = $this->profile($this->asha, ['first_name' => 'Openfit', 'dob' => $age(24)]);
+
+        $this->assertSame([true, true, true, true, true], array_values($groom->compare($good)));
+        $this->assertSame([false, false, false, false, false], array_values($groom->compare($poor)));
+        $this->assertSame([true, null, null, null, true], array_values($groom->compare($open)), 'What a family left empty is not held against it.');
+        $this->assertSame([86, 0, 100], [$groom->matchPercent($good), $groom->matchPercent($poor), $groom->matchPercent($open)]);
+        $this->assertSame(86, $good->matchPercent($groom), 'Both families see the same number.');
+        $this->assertNull($poor->matchPercent($this->profile($this->ravi, ['gender' => 'male'])));
+
+        $this->as($this->ravi)->get('/account/matrimonial')->assertSeeInOrder(['Openfit', 'Goodfit', 'Poorfit']);
+        $this->get('/account/matrimonial?sort=old')->assertSeeInOrder(['Poorfit', 'Goodfit']);
+        $this->get("/account/matrimonial/{$good->id}?lang=en")->assertSee('86% match with Aman');
+        foreach (['level=4', 'diet=veg', 'manglik=partial', 'level=4&diet=veg&sort=bad'] as $query) {
+            $this->get("/account/matrimonial?$query")->assertSee('Goodfit')->assertDontSee('Poorfit')->assertDontSee('Openfit');
+        }
+        $this->get('/account/matrimonial?photo=1')->assertDontSee('Goodfit');
+        $this->get('/account/matrimonial?diet[]=x&list[]=saved&q[]=1&tall=abc')->assertOk();
+    }
+
+    public function test_saving_hiding_and_reporting(): void
     {
         $bride = $this->profile($this->asha);
+        $pending = $this->profile($this->asha, ['status' => 'pending']);
+        $url = "/account/matrimonial/{$bride->id}";
+        $this->as($this->ravi)->get($url)->assertOk();
+        $this->get($url);
+        $this->post("$url/mark", ['mark' => 'saved'])->assertSessionHas('success');
+        $this->get('/account/matrimonial?list=saved')->assertSee('Meera');
+        $this->post("/account/matrimonial/{$pending->id}/mark", ['mark' => 'saved'])->assertNotFound();
+        $this->post("/account/matrimonial/{$pending->id}/report", ['reason' => 'false'])->assertNotFound();
+        $this->as($this->asha)->get('/account/matrimonial/mine?lang=en')->assertSee('Opened by 1 members')->assertSee('Saved by 1')->assertDontSee('Ravi');
+
+        $this->as($this->ravi)->post("$url/mark", ['mark' => 'skipped']);
+        $this->get('/account/matrimonial?gender=female')->assertDontSee('Meera')->assertSee('list=skipped');
+        $this->get('/account/matrimonial?list=skipped')->assertSee('Meera');
+        $this->post("$url/mark", ['mark' => 'none']);
+        $this->get('/account/matrimonial')->assertSee('Meera');
+
+        $this->post("$url/report", ['reason' => 'nonsense'])->assertSessionHasErrors('reason');
+        $this->post("$url/report", ['reason' => 'married', 'details' => 'Wedding was in May'])->assertSessionHas('success');
+        $this->as($this->asha)->get('/account/matrimonial/mine')->assertDontSee('Wedding was in May');
+        $this->actingAs(User::factory()->create());
+        Livewire::test(ListMatchProfiles::class)->set('activeTab', 'reported')->assertCanSeeTableRecords([$bride])
+            ->mountTableAction('checked', $bride)->assertSee('Wedding was in May')->callMountedTableAction()->assertCanNotSeeTableRecords([$bride]);
+        $this->assertNotNull($bride->reports()->sole()->handled_at);
+    }
+
+    public function test_more_photos_follow_the_same_rules_as_the_main_one(): void
+    {
+        $image = fn () => UploadedFile::fake()->image('a.jpg', 300, 400);
+        $this->as($this->asha)->post('/account/matrimonial/new', $this->input(['photo' => $image(), 'more' => [$image(), $image()], 'hide_photo' => '1']))->assertSessionHasNoErrors();
+        $profile = MatchProfile::sole();
+        $keys = array_keys($profile->photos());
+        $this->assertCount(3, $keys);
+        $profile->forceFill(['status' => 'approved'])->save();
+        $this->get("/matrimonial-photo/{$profile->id}/{$keys[2]}")->assertOk();
+
+        $this->as($this->ravi)->get("/account/matrimonial/{$profile->id}")->assertOk()->assertDontSee($keys[1]);
+        $this->get("/matrimonial-photo/{$profile->id}/{$keys[1]}")->assertNotFound();
+        $profile->update(['hide_photo' => false]);
+        $this->get("/account/matrimonial/{$profile->id}")->assertSee($keys[1]);
+        $this->get("/matrimonial-photo/{$profile->id}/{$keys[1]}")->assertOk();
+        $this->get("/matrimonial-photo/{$profile->id}/pwrong")->assertNotFound();
+
+        // Preferences are the family's own choice; a new or removed photo is checked again.
+        $edit = "/account/matrimonial/{$profile->id}/edit";
+        $this->as($this->asha)->post($edit, $this->input(['pref_age_min' => 22]))->assertSessionHasNoErrors();
+        $this->assertSame(['approved', 22], [$profile->fresh()->status, $profile->fresh()->pref_age_min]);
+        $this->post($edit, $this->input(['more' => [$image(), $image(), $image()]]))->assertSessionHasErrors('more');
+        $gone = $profile->photos()[$keys[1]];
+        $this->post($edit, $this->input(['remove_more' => [$keys[1]]]))->assertSessionHasNoErrors();
+        $this->assertSame('pending', $profile->fresh()->status);
+        $this->assertSame([$keys[0], $keys[2]], array_keys($profile->fresh()->photos()));
+        Storage::disk('local')->assertMissing($gone);
+        $this->post("/account/matrimonial/{$profile->id}/change", ['action' => 'delete']);
+        $this->assertSame([], Storage::disk('local')->allFiles('match'));
+
+        foreach ([['pref_age_min' => 30, 'pref_age_max' => 25], ['pref_height_min' => 170, 'pref_height_max' => 160]] as $bad) {
+            $this->post('/account/matrimonial/new', $this->input($bad))->assertSessionHasErrors(array_key_last($bad));
+        }
+        $this->post('/account/matrimonial/new', $this->input(['siblings' => 'brother 9829012399']))->assertSessionHasErrors('siblings');
+    }
+
+    public function test_interest_message_and_settled_match(): void
+    {
+        $bride = $this->profile($this->asha);
+        $groom = $this->profile($this->ravi, ['first_name' => 'Aman', 'gender' => 'male']);
+        $this->as($this->ravi)->post("/account/matrimonial/{$bride->id}/interest", ['from' => $groom->id, 'message' => 'Call 9829012399'])->assertSessionHasErrors('message');
+        $this->assertSame(0, MatchInterest::count());
+        $this->post("/account/matrimonial/{$bride->id}/interest", ['from' => $groom->id, 'message' => 'We liked <b>this</b>']);
+        $this->as($this->asha)->get('/account/matrimonial/mine')->assertSee('We liked <b>this</b>');
+
+        $this->post("/account/matrimonial/{$bride->id}/change", ['action' => 'settled'])->assertSessionHas('success');
+        $this->assertSame(['settled', 0], [$bride->fresh()->status, MatchInterest::count()]);
+        $this->as($this->ravi)->get("/account/matrimonial/{$bride->id}")->assertNotFound();
+        $this->as($this->asha)->post("/account/matrimonial/{$bride->id}/change", ['action' => 'resume']);
+        $this->assertSame('approved', $bride->fresh()->status);
+        $bride->forceFill(['status' => 'declined'])->save();
+        $this->post("/account/matrimonial/{$bride->id}/change", ['action' => 'settled']);
+        $this->post("/account/matrimonial/{$bride->id}/change", ['action' => 'resume']);
+        $this->assertSame('declined', $bride->fresh()->status, 'Settling must not skip the approval.');
+    }
+
+    public function test_biodata_is_for_the_family_and_connected_families(): void
+    {
+        $bride = $this->profile($this->asha, ['rashi' => 'mesh', 'about' => 'Likes music']);
+        $groom = $this->profile($this->ravi, ['first_name' => 'Aman', 'gender' => 'male']);
+        $url = "/account/matrimonial/{$bride->id}/biodata";
+        $this->as($this->asha);
+        foreach (['', '?contact=1&photo=1', '?lang=en'] as $query) {
+            $this->get($url.$query)->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        }
+        $this->as($this->ravi)->get($url)->assertNotFound();
+        $interest = MatchInterest::create(['from_id' => $groom->id, 'to_id' => $bride->id]);
+        $this->get($url)->assertNotFound();
+        $interest->update(['status' => 'accepted']);
+        $this->get($url)->assertOk();
+
+        // Own birth date and mobile number together are the login after a reset.
+        $seen = [];
+        View::composer('pdf.biodata', function ($view) use (&$seen) {
+            $seen[] = json_encode($view->getData()['private'], JSON_UNESCAPED_UNICODE);
+        });
+        $self = $this->profile($this->asha, ['first_name' => 'Asha', 'dob' => '1980-03-05', 'relation' => 'self']);
+        $this->as($this->asha);
+        $this->get("/account/matrimonial/{$self->id}/biodata?contact=1&lang=en");
+        $this->get("/account/matrimonial/{$self->id}/biodata?lang=en");
+        $this->assertStringContainsString('9222222222', $seen[0]);
+        $this->assertStringNotContainsString('1980', $seen[0]);
+        $this->assertStringContainsString('1980', $seen[1]);
+        $this->assertStringNotContainsString('9222222222', $seen[1]);
+    }
+
+    public function test_weekly_suggestions_count_only_new_fitting_profiles(): void
+    {
+        Queue::fake();
+        $this->ravi->update(['email' => 'ravi@example.com']);
+        $this->ravi->forceFill(['email_verified_at' => now()])->save();
+        $this->profile($this->ravi, ['first_name' => 'Aman', 'gender' => 'male', 'gotra' => 'kashyap', 'pref_diet' => 'veg']);
+        $this->profile($this->asha, ['diet' => 'nonveg']);
+        $old = $this->profile($this->asha, ['diet' => 'veg', 'reviewed_at' => now()->subDays(20)]);
+        $this->artisan('members:match-suggestions')->assertSuccessful();
+        Queue::assertNothingPushed();
+
+        $old->forceFill(['reviewed_at' => now()])->save();
+        config(['samaj.features.matrimonial' => false]);
+        $this->artisan('members:match-suggestions');
+        Queue::assertNothingPushed();
+        config(['samaj.features.matrimonial' => true]);
+        $this->artisan('members:match-suggestions');
+        Queue::assertPushed(SendMemberAlert::class, 1);
+    }
+
+    public function test_english_pages_have_no_hindi_left(): void
+    {
+        $full = ['height' => 163, 'education_level' => 4, 'work_type' => 'private', 'diet' => 'veg', 'habits' => 'no', 'rashi' => 'mesh', 'nakshatra' => 'ashwini', 'manglik' => 'no', 'native_place' => 'Pali', 'siblings' => 'One',
+            'father_occupation' => 'Trade', 'mother_occupation' => 'Home', 'pref_age_min' => 20, 'pref_height_max' => 180, 'pref_education' => 3, 'pref_marital' => 'unmarried', 'pref_manglik' => 'no', 'pref_diet' => 'veg', 'pref_city' => 'Pali'];
+        $bride = $this->profile($this->asha, $full);
         $groom = $this->profile($this->ravi, ['first_name' => 'Aman', 'gender' => 'male']);
         $unpaid = $this->member('Unpaid', '9333333333', false);
         $check = function (string $path) {
@@ -202,7 +366,7 @@ class MatrimonialTest extends TestCase
             $this->assertSame(0, preg_match('/.{0,80}[\x{0900}-\x{097F}]+.{0,80}/u', str_replace('हिन्दी', '', $html), $left), $path.': '.($left[0] ?? ''));
         };
         $this->as($this->ravi);
-        foreach (['', '/mine', '/new', "/{$bride->id}", "/{$groom->id}", "/{$groom->id}/edit"] as $page) {
+        foreach (['?list=saved&lang=en&x=', '', '/mine', '/new', "/{$bride->id}", "/{$groom->id}", "/{$groom->id}/edit"] as $page) {
             $check("/account/matrimonial$page");
         }
         foreach (['pending', 'accepted', 'declined'] as $status) {

@@ -6,7 +6,7 @@
     <li><b>Membership form:</b> name, photo, date of birth, father's name, gotra, aspad, occupation, blood group, addresses, phone numbers, email and the details of family members you add.</li>
     <li><b>Payments:</b> the amount, date, method and transaction number. Your card, UPI or bank details go to Cashfree, not to us.</li>
     <li><b>What you send:</b> messages to other members, contact forms, event replies, tributes and achievements.</li>
-    @if (Site::has('matrimonial'))<li><b>Matrimonial profiles:</b> the candidate's details, photo and the interests sent or received.</li>@endif
+    @if (Site::has('matrimonial'))<li><b>Matrimonial profiles:</b> the candidate's details, photos, partner preferences, interests and short messages, and which profiles you open, save, hide or report.</li>@endif
     @if (Site::has('business'))<li><b>Business listings:</b> the business details, contact details and photo you enter.</li>@endif
     <li><b>Technical details:</b> your IP address and browser type, to keep you logged in and protect the website.</li>
 </ul>
@@ -20,7 +20,7 @@
     <li><b>Approved members who log in:</b> also member ID, father's name, address, birthday without the year, and family details.</li>
     <li><b>Only with your permission:</b> phone numbers and blood group. If you offer to donate blood, members can see your blood group and mobile number. You can change these choices in your account.</li>
     <li><b>Anyone who scans your card:</b> your photo, name, member ID and whether the membership is valid.</li>
-    @if (Site::has('matrimonial'))<li><b>Matrimonial profiles:</b> other paid members see the profile without surname, mobile number or date of birth. These are shared only after both families agree. The photo is shown earlier only if the family allows it.</li>@endif
+    @if (Site::has('matrimonial'))<li><b>Matrimonial profiles:</b> other paid members see the profile without surname, mobile number or date of birth. These are shared only after both families agree. Photos are shown earlier only if the family allows it. A family sees how many people opened or saved its profile, but not who. Families whose interest was accepted can download the biodata.</li>@endif
     @if (Site::has('business'))<li><b>Business listings:</b> everyone, including the phone number and email in the listing.</li>@endif
     <li><b>Tributes and achievements:</b> everyone, once the committee approves them.</li>
     <li><b>The committee's website administrators:</b> the details in the admin panel, as needed to run the Samaj.</li>

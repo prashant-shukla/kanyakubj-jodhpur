@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Models\MatchProfile;
 use App\Models\Member;
 use App\Models\MemberPayment;
 use Illuminate\Http\Response;
@@ -27,6 +28,16 @@ class MemberPdf
     public static function receipt(MemberPayment $payment): Response
     {
         return self::render('pdf.receipt', $payment->member, "receipt-{$payment->order_id}", ['format' => 'A5-L'], ['payment' => $payment]);
+    }
+
+    /** A candidate's biodata to share with relatives. */
+    public static function biodata(MatchProfile $profile, array $private, bool $withPhoto): Response
+    {
+        $path = $withPhoto && $profile->photo && Storage::disk('local')->exists($profile->photo) ? Storage::disk('local')->path($profile->photo) : null;
+
+        return self::render('pdf.biodata', $profile->member, "biodata-{$profile->id}", ['format' => 'A4', 'margin_top' => 14, 'margin_bottom' => 18], [
+            'profile' => $profile, 'private' => $private, 'photo' => $path, 'title' => __('विवाह परिचय').': '.$profile->full_name,
+        ]);
     }
 
     /** The logo on the site colour, because mPDF paints the clear parts of a WebP black. Null when the file is not a photo format. */
@@ -73,9 +84,11 @@ class MemberPdf
 
     private static function render(string $view, Member $member, string $file, array $page, array $data = []): Response
     {
-        $photo = $member->avatar && Storage::disk('public')->exists($member->avatar)
-            ? Storage::disk('public')->path($member->avatar)
-            : null;
+        $photo = match (true) {
+            array_key_exists('photo', $data) => $data['photo'],
+            $member->avatar && Storage::disk('public')->exists($member->avatar) => Storage::disk('public')->path($member->avatar),
+            default => null,
+        };
 
         $pdf = new Mpdf([
             ...$page,
@@ -84,7 +97,7 @@ class MemberPdf
             'autoScriptToLang' => true,
             'autoLangToFont' => true,
         ]);
-        $pdf->SetTitle("{$member->member_no} {$member->full_name}");
+        $pdf->SetTitle($data['title'] ?? "{$member->member_no} {$member->full_name}");
         $pdf->imageVars['logo'] = self::logo();
         $pdf->imageVars['photo'] = $photo ? self::crop($photo) : null;
         $pdf->WriteHTML(view($view, [...$data, ...compact('member', 'photo'), 'logo' => $pdf->imageVars['logo'] !== null, 'cropped' => $pdf->imageVars['photo'] !== null])->render());

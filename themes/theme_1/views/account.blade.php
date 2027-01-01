@@ -88,7 +88,7 @@
                 <form class="login-card checks" id="alerts" action="{{ url('account/alerts') }}" method="POST">
                     @csrf
                     <h2>{{ __('ईमेल सूचनाएँ') }}</h2>
-                    <p>{{ Site::has('matrimonial') ? __('नए संदेश, नंबर के अनुरोध, विवाह रुचि, समिति के निर्णय और सदस्यता नवीनीकरण की सूचना ईमेल पर पाएँ। आपका ईमेल दूसरे सदस्यों को नहीं दिखता।') : __('नए संदेश, नंबर के अनुरोध, समिति के निर्णय और सदस्यता नवीनीकरण की सूचना ईमेल पर पाएँ। आपका ईमेल दूसरे सदस्यों को नहीं दिखता।') }}</p>
+                    <p>{{ Site::has('matrimonial') ? __('नए संदेश, नंबर के अनुरोध, विवाह रुचि और सुझाव, समिति के निर्णय और सदस्यता नवीनीकरण की सूचना ईमेल पर पाएँ। आपका ईमेल दूसरे सदस्यों को नहीं दिखता।') : __('नए संदेश, नंबर के अनुरोध, समिति के निर्णय और सदस्यता नवीनीकरण की सूचना ईमेल पर पाएँ। आपका ईमेल दूसरे सदस्यों को नहीं दिखता।') }}</p>
                     <div class="email">
                         <label for="email">{{ __('ईमेल') }}</label>
                         <input class="select" id="email" name="email" type="email" maxlength="255" autocomplete="email" value="{{ old('email', $member->email) }}" @error('email') aria-invalid="true" aria-describedby="email-err" @enderror>

@@ -29,12 +29,12 @@ class MatchProfileResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        return (string) MatchProfile::where('status', 'pending')->count() ?: null;
+        return (string) MatchProfile::where('status', 'pending')->orWhereHas('reports', fn ($query) => $query->whereNull('handled_at'))->count() ?: null;
     }
 
     public static function getNavigationBadgeTooltip(): ?string
     {
-        return 'Waiting for approval';
+        return 'Waiting for approval or reported';
     }
 
     public static function canAccess(): bool
@@ -54,14 +54,15 @@ class MatchProfileResource extends Resource
         $fill = fn (MatchProfile $record) => ['seen' => $record->version()];
 
         return $table
-            ->modifyQueryUsing(fn ($query) => $query->with('member'))
+            ->modifyQueryUsing(fn ($query) => $query->with('member')->withCount(['reports as open_reports' => fn ($reports) => $reports->whereNull('handled_at')]))
             ->columns([
                 Tables\Columns\TextColumn::make('full_name')->label('Candidate')->searchable(['first_name', 'last_name'])->weight('semibold')
+                    ->icon(fn (MatchProfile $record) => $record->open_reports ? 'heroicon-m-flag' : null)->iconColor('danger')
                     ->description(fn (MatchProfile $record) => ($record->gender === 'male' ? 'Groom' : 'Bride').", {$record->age}"),
                 Tables\Columns\TextColumn::make('member.full_name')->label('Added by')->description(fn (MatchProfile $record) => $record->member->member_no),
                 Tables\Columns\TextColumn::make('city')->visibleFrom('sm')->searchable(),
                 Tables\Columns\TextColumn::make('status')->badge()->formatStateUsing(fn (string $state) => ucfirst($state))
-                    ->color(fn (string $state) => ['pending' => 'warning', 'approved' => 'success', 'declined' => 'danger'][$state] ?? 'gray'),
+                    ->color(fn (string $state) => ['pending' => 'warning', 'approved' => 'success', 'declined' => 'danger', 'settled' => 'info'][$state] ?? 'gray'),
                 Tables\Columns\TextColumn::make('updated_at')->visibleFrom('sm')->label('Changed')->since()->sortable(),
             ])
             ->defaultSort('updated_at', 'desc')
@@ -79,6 +80,13 @@ class MatchProfileResource extends Resource
                     ->modalContent($details)->modalWidth(MaxWidth::ThreeExtraLarge)
                     ->form([$seen, Forms\Components\Textarea::make('note')->label('Reason')->helperText('The family sees this and can correct the profile.')->required()->maxLength(500)->rows(2)])->fillForm($fill)
                     ->action(fn (MatchProfile $record, array $data) => self::decide($record, 'declined', $data)),
+                Tables\Actions\Action::make('checked')->label('Close report')->icon('heroicon-m-flag')->color('gray')
+                    ->visible(fn (MatchProfile $record) => $record->open_reports > 0)
+                    ->modalHeading(fn (MatchProfile $record) => "Close the reports about {$record->full_name}?")
+                    ->modalDescription('Do this when you have checked them. The profile stays as it is; use "Take down" to hide it.')
+                    ->modalContent($details)->modalWidth(MaxWidth::ThreeExtraLarge)->modalSubmitActionLabel('Close reports')
+                    ->action(fn (MatchProfile $record) => $record->reports()->whereNull('handled_at')->update(['handled_at' => now()]))
+                    ->successNotificationTitle('Reports closed'),
                 Tables\Actions\Action::make('details')->icon('heroicon-m-eye')->color('gray')
                     ->visible(fn (MatchProfile $record) => $record->status !== 'pending')
                     ->modalHeading(fn (MatchProfile $record) => $record->full_name)

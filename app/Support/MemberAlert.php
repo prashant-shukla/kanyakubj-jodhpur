@@ -72,6 +72,16 @@ class MemberAlert
         ], "accepted:{$interest->from_id}:{$interest->to_id}");
     }
 
+    public static function matchSuggestions(Member $member, int $count): void
+    {
+        self::send($member, fn () => [
+            'title' => __('इस सप्ताह की विवाह प्रोफ़ाइल'),
+            'lines' => [__('आपके परिवार की पसंद से मिलती नई या बदली हुई प्रोफ़ाइल: :count', ['count' => $count])],
+            'button' => __('प्रोफ़ाइल देखें'),
+            'path' => '/account/matrimonial?sort=new',
+        ], 'suggestions');
+    }
+
     public static function memberApproved(Member $member): void
     {
         self::send($member, fn () => [

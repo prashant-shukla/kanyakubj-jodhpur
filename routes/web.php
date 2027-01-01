@@ -28,7 +28,7 @@ use Illuminate\Support\Facades\Route;
 Route::post('/payments/cashfree/webhook', [MembershipController::class, 'webhook'])->middleware('throttle:300,1');
 
 // Members and admins both look at these, each with their own login; the controller checks who may
-Route::get('/matrimonial-photo/{id}', [MatchController::class, 'photo'])->whereNumber('id')->middleware(FeatureOn::class.':matrimonial');
+Route::get('/matrimonial-photo/{id}/{key?}', [MatchController::class, 'photo'])->whereNumber('id')->middleware(FeatureOn::class.':matrimonial');
 Route::get('/business-photo/{id}', [BusinessController::class, 'photo'])->whereNumber('id')->middleware(FeatureOn::class.':business');
 
 Route::middleware(SetSiteLocale::class)->group(function () {
@@ -100,6 +100,9 @@ Route::middleware(SetSiteLocale::class)->group(function () {
             Route::post('/account/matrimonial/{id}/edit', [MatchController::class, 'save'])->whereNumber('id')->middleware('throttle:20,1');
             Route::post('/account/matrimonial/{id}/change', [MatchController::class, 'change'])->whereNumber('id');
             Route::post('/account/matrimonial/{id}/interest', [MatchController::class, 'interest'])->whereNumber('id')->middleware('throttle:20,1');
+            Route::post('/account/matrimonial/{id}/mark', [MatchController::class, 'mark'])->whereNumber('id')->middleware('throttle:60,1');
+            Route::post('/account/matrimonial/{id}/report', [MatchController::class, 'report'])->whereNumber('id')->middleware('throttle:10,1');
+            Route::get('/account/matrimonial/{id}/biodata', [MatchController::class, 'biodata'])->whereNumber('id')->middleware('throttle:20,1');
             Route::post('/account/matrimonial/interests/{id}', [MatchController::class, 'answer'])->whereNumber('id');
         });
         Route::middleware(FeatureOn::class.':business')->group(function () {

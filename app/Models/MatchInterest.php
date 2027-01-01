@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 /** One candidate's family asking another candidate's family. Contact details open only when it is accepted. */
 class MatchInterest extends Model
 {
-    protected $fillable = ['from_id', 'to_id', 'status'];
+    protected $fillable = ['from_id', 'to_id', 'status', 'message'];
 
     protected $attributes = ['status' => 'pending'];
 

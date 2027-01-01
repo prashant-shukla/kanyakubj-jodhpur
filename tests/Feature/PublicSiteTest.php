@@ -243,6 +243,17 @@ class PublicSiteTest extends TestCase
         $this->get(html_entity_decode($link[1]))->assertSee('<h2>पदाधिकारी (2023-2024)</h2>', false);
     }
 
+    public function test_gallery_tabs_open_events_whose_title_ends_with_a_space(): void
+    {
+        foreach (['आगरा' => '2026-02-01', 'पाली ' => '2026-01-01'] as $title => $date) {
+            $event = Event::create(['title' => $title, 'venue' => 'सभागार', 'start_date' => $date]);
+            \App\Models\Gallery::create(['event_id' => $event->id, 'images' => ['a.jpg']]);
+        }
+
+        $this->get('/gallery')->assertOk()->assertSee('<h2>आगरा</h2>', false)->assertSee('data-swap', false)->assertDontSee('<select', false);
+        $this->get('/gallery?'.http_build_query(['event' => 'पाली ']))->assertOk()->assertSee('<h2>पाली </h2>', false);
+    }
+
     public function test_family_can_register_with_only_the_required_fields(): void
     {
         $form = ['first_name' => 'Asha', 'last_name' => 'Test', 'dob' => '1980-01-01', 'mobile' => '9000000002', 'gotra' => 'garg'];

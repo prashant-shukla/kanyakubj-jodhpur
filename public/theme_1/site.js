@@ -88,8 +88,43 @@
         });
     });
 
-    // Filters submit on change
-    $$('select[data-submit]').forEach((s) => s.addEventListener('change', () => s.form.submit()));
+    // Year, tenure and event tabs: fetch the page behind the link and swap in its [data-swap] section
+    let pending;
+    let shown = location.pathname + location.search;
+    const swap = async (url, push) => {
+        pending?.abort();
+        const request = pending = new AbortController();
+        const section = document.querySelector('[data-swap]');
+        section.setAttribute('aria-busy', 'true');
+        try {
+            const response = await fetch(url, { signal: request.signal });
+            if (!response.ok) throw new Error(response.status);
+            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+            const next = page.querySelector('[data-swap]');
+            if (!next) throw new Error('No section to swap');
+            const focused = section.querySelector('.choices')?.contains(document.activeElement);
+            section.replaceWith(next);
+            if (push) history.pushState(null, '', url);
+            shown = location.pathname + location.search;
+            // The language link carries the current address
+            const lang = page.querySelector('a.lang');
+            if (lang) document.querySelector('a.lang').href = lang.href;
+            if (focused) next.querySelector('.choices [aria-current]')?.focus({ preventScroll: true });
+        } catch (error) {
+            if (error.name !== 'AbortError') location.assign(url);
+        }
+    };
+    document.addEventListener('click', (e) => {
+        const tab = e.target.closest('[data-swap] .choices a');
+        if (!tab || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        $$('a', tab.parentElement).forEach((a) => a.removeAttribute('aria-current'));
+        tab.setAttribute('aria-current', 'page');
+        swap(tab.href, tab.href !== location.href);
+    });
+    addEventListener('popstate', () => {
+        if (document.querySelector('[data-swap]') && location.pathname + location.search !== shown) swap(location.href, false);
+    });
 
     // Guard against double submits
     $$('form[method=POST]').forEach((f) => f.addEventListener('submit', () => {
@@ -108,24 +143,30 @@
         } catch { /* clipboard blocked: the details are on screen anyway */ }
     }));
 
-    // Lightbox
-    const box = document.getElementById('lightbox');
-    const shots = $$('[data-lightbox]');
-    if (box && shots.length) {
-        const img = box.querySelector('img');
-        let at = 0;
-        const show = (i) => {
-            at = (i + shots.length) % shots.length;
-            img.src = shots[at].href;
-            img.alt = shots[at].querySelector('img')?.alt ?? '';
-        };
-        shots.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); show(i); box.showModal(); }));
-        box.querySelector('.prev').addEventListener('click', () => show(at - 1));
-        box.querySelector('.next').addEventListener('click', () => show(at + 1));
-        box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
-        box.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft') show(at - 1);
-            if (e.key === 'ArrowRight') show(at + 1);
-        });
-    }
+    // Lightbox: looked up on each click, because tabs replace the photos
+    let at = 0;
+    const show = (i) => {
+        const shots = $$('[data-lightbox]');
+        at = (i + shots.length) % shots.length;
+        const img = document.querySelector('#lightbox img');
+        img.src = shots[at].href;
+        img.alt = shots[at].querySelector('img')?.alt ?? '';
+    };
+    document.addEventListener('click', (e) => {
+        const box = document.getElementById('lightbox');
+        const shot = e.target.closest('[data-lightbox]');
+        if (!box) return;
+        if (shot) {
+            e.preventDefault();
+            show($$('[data-lightbox]').indexOf(shot));
+            box.showModal();
+        } else if (e.target === box) box.close();
+        else if (e.target.closest('#lightbox .prev')) show(at - 1);
+        else if (e.target.closest('#lightbox .next')) show(at + 1);
+    });
+    document.addEventListener('keydown', (e) => {
+        if (!document.getElementById('lightbox')?.open) return;
+        if (e.key === 'ArrowLeft') show(at - 1);
+        if (e.key === 'ArrowRight') show(at + 1);
+    });
 })();

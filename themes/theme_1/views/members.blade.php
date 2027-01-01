@@ -5,7 +5,7 @@
 @section('main-section')
     @include('partials.title', ['heading' => __('कार्यकारिणी सदस्य'), 'lead' => __('समाज के कार्यों का नेतृत्व करने वाले पदाधिकारी और सदस्य।'), 'image' => 'elder'])
 
-    <section class="band">
+    <section class="band" data-swap>
         @if ($tenure)
             @if ($tenures->count() > 1)
                 @include('partials.choices', ['path' => 'members', 'param' => 'tenure', 'label' => __('कार्यकाल चुनें'), 'options' => $tenures->pluck('title'), 'selected' => $tenure->title])

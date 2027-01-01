@@ -10,7 +10,7 @@
 @section('main-section')
     @include('partials.title', ['heading' => __('श्रद्धांजलि'), 'lead' => __('उन प्रियजनों की स्मृति में जिन्होंने हमारे समाज को दिशा दी।'), 'image' => 'dusk'])
 
-    <section class="band quiet">
+    <section class="band quiet" data-swap>
         @if (session('success'))
             <p class="notice" role="status">@svg('heroicon-o-check-circle', 'ico') {{ session('success') }}</p>
         @endif

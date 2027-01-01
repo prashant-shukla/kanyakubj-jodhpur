@@ -12,7 +12,8 @@ class MemberController extends Controller
     public function index(Request $request)
     {
         $tenures = Tenure::where('status', true)->orderByDesc('title')->get();
-        $tenure = $tenures->firstWhere('title', $request->query('tenure')) ?? $tenures->first();
+        // Query values arrive trimmed, but a saved title may have a stray space at the end.
+        $tenure = $tenures->first(fn ($tenure) => trim($tenure->title) === $request->query('tenure')) ?? $tenures->first();
 
         return view('members', [
             'tenures' => $tenures,

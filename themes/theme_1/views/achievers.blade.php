@@ -5,7 +5,7 @@
 @section('main-section')
     @include('partials.title', ['heading' => __('हमें इन पर गर्व है'), 'lead' => __('शिक्षा, सेवा, खेल और कला में समाज का नाम रोशन करने वाले सदस्य।'), 'image' => 'mission-innovation'])
 
-    <section class="band">
+    <section class="band" data-swap>
         @if (session('success'))
             <p class="notice" role="status">@svg('heroicon-o-check-circle', 'ico') {{ session('success') }}</p>
         @endif

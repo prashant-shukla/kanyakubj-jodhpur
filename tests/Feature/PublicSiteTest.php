@@ -117,6 +117,25 @@ class PublicSiteTest extends TestCase
         $this->get('/')->assertOk()->assertSee('बिना तिथि')->assertSee('पूरी तिथि');
     }
 
+    public function test_admin_choice_decides_past_or_upcoming_before_dates_do(): void
+    {
+        $this->travelTo('2026-12-30 09:00:00');
+        $make = fn (string $title, array $with = []) => Event::create(['title' => $title, 'venue' => 'सभागार', ...$with]);
+        $make('no dates');
+        $make('no dates, past', ['show_as' => 'past']);
+        $make('started yesterday', ['start_date' => '2026-12-29']);
+        $make('still running', ['start_date' => '2026-12-29', 'end_date' => '2026-12-30']);
+        $make('old, kept upcoming', ['start_date' => '2026-01-01', 'end_date' => '2026-01-02', 'show_as' => 'upcoming']);
+
+        $this->assertEqualsCanonicalizing(['no dates', 'still running', 'old, kept upcoming'], Event::upcoming()->pluck('title')->all());
+        $this->assertEqualsCanonicalizing(['no dates, past', 'started yesterday'], Event::past()->pluck('title')->all());
+        foreach (Event::all() as $event) {
+            $this->assertSame(Event::past()->whereKey($event->id)->exists(), $event->isPast(), $event->title);
+        }
+        $this->get('/events')->assertOk()->assertSee('no dates, past');
+        $this->get('/')->assertOk()->assertDontSee('no dates, past');
+    }
+
     public function test_unapproved_members_are_not_public(): void
     {
         $member = $this->member(['is_active' => false]);

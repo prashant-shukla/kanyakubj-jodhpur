@@ -90,6 +90,27 @@ class AdminPanelTest extends TestCase
             ->assertHasNoFormErrors();
     }
 
+    public function test_event_without_dates_can_be_moved_to_past(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $event = Event::create(['title' => 'Milan', 'venue' => 'Hall'])->refresh();
+
+        Livewire::test(EditEvent::class, ['record' => $event->id])
+            ->assertFormSet(['show_as' => 'auto'])
+            ->fillForm(['show_as' => 'past'])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertTrue($event->refresh()->isPast());
+        $this->assertSame(['Milan'], Event::past()->pluck('title')->all());
+
+        Livewire::test(\App\Filament\Resources\EventResource\Pages\ListEvents::class)
+            ->assertSee('Past')
+            ->filterTable('past')->assertCanSeeTableRecords([$event])
+            ->resetTableFilters()
+            ->filterTable('upcoming')->assertCanNotSeeTableRecords([$event]);
+    }
+
     public function test_member_can_be_added_without_photo_or_blood_group_and_approved(): void
     {
         $this->actingAs(User::factory()->create());

@@ -4,12 +4,10 @@
     $now = Site::now();
     $tithi = Panchang::tithi($now);
     $moon = Panchang::moon($now, config('samaj.latitude'), config('samaj.longitude'));
-    $day = ($tithi['number'] - 1) % 15 + 1;
     $next = \App\Support\Festivals::upcoming()[0] ?? null;
-    $before = $tithi['number'] > 15 ? 180 : 0;
 @endphp
 <div class="night">
-    <h2>{{ __('वर्तमान तिथि') }}</h2>
+    <h2 class="sr">{{ __('वर्तमान तिथि') }}</h2>
     <div class="now">
         <svg class="moon" viewBox="-54 -54 108 108" role="img" aria-label="{{ __('चंद्रमा का :percent प्रतिशत भाग प्रकाशित', ['percent' => $tithi['lit']]) }}">
             <circle r="50" fill="#fff" fill-opacity=".12" />
@@ -27,16 +25,6 @@
             <p>{{ __(':time तक, फिर :next', ['time' => Site::clock($tithi['ends']), 'next' => Site::term($tithi['next'])]) }}</p>
         </div>
     </div>
-    {{-- The 15 tithis of this paksha, today's ringed --}}
-    <svg class="paksha" viewBox="0 0 440 36" aria-hidden="true">
-        @for ($i = 1; $i <= 15; $i++)
-            <g transform="translate({{ 17 + ($i - 1) * 29 }} 18)">
-                @if ($i === $day)<circle r="15.5" fill="none" stroke="var(--secondary)" stroke-width="2.5" />@endif
-                <circle r="10" fill="#fff" fill-opacity=".16" />
-                <path d="{{ Panchang::litPath($before + $i * 12, 10) }}" fill="#fbf0d4" @if ($i !== $day) fill-opacity=".7" @endif />
-            </g>
-        @endfor
-    </svg>
     <dl>
         @foreach ([__('चंद्रोदय') => $moon['rise'], __('चंद्रास्त') => $moon['set']] as $label => $time)
             <div>

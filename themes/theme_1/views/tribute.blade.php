@@ -2,9 +2,6 @@
 @section('title', __('श्रद्धांजलि'))
 @php
     use App\Support\Site;
-    // Birth and passing dates when both are known, otherwise only the date of passing
-    $day = fn ($date) => \Carbon\Carbon::parse($date)->translatedFormat('j F Y');
-    $dates = fn ($t) => ($t->d_o_b ? $day($t->d_o_b).' – ' : '').$day($t->d_o_d);
 @endphp
 
 @section('main-section')
@@ -32,9 +29,9 @@
                         @else
                             @include('partials.portrait', ['path' => $tribute->image, 'name' => $tribute->name])
                         @endif
-                        <button class="tribute-caption" type="button" data-open="tribute" data-set-t_name="{{ $tribute->name }}" data-set-t_dates="{{ $dates($tribute) }}" data-set-t_text="{{ $tribute->description }}" data-set-t_image="{{ $photo }}">
+                        <button class="tribute-caption" type="button" data-open="tribute" data-set-t_name="{{ $tribute->name }}" data-set-t_dates="{{ $tribute->lifespan() }}" data-set-t_text="{{ $tribute->description }}" data-set-t_image="{{ $photo }}">
                             <h3>{{ $tribute->name }}</h3>
-                            <p class="dates">{{ $dates($tribute) }}</p>
+                            <p class="dates">{{ $tribute->lifespan() }}</p>
                         </button>
                     </article>
                 @endforeach

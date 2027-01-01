@@ -2,12 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Achiever;
 use App\Models\DocumentCategory;
 use App\Models\DocumentMedia;
-use App\Models\Event;
 use App\Models\Gallery;
 use App\Models\Quote;
 use App\Models\Testimonial;
+use App\Support\Site;
 use Illuminate\Support\Facades\Storage;
 
 class HomeController extends Controller
@@ -18,11 +19,15 @@ class HomeController extends Controller
             return view('maintenance');
         }
 
+        $quotes = Quote::orderBy('id')->get();
+
         return view('index', [
-            'quote' => Quote::inRandomOrder()->first(),
+            // One quote per day, the same for everyone
+            'quote' => $quotes->isEmpty() ? null : $quotes[intdiv(Site::now()->startOfDay()->timestamp + 43200, 86400) % $quotes->count()],
             'testimonials' => Testimonial::latest()->get(),
-            'events' => Event::upcoming()->take(3)->get(),
-            'photos' => Gallery::latest()->take(4)->get()->pluck('images')->flatten()->filter()->take(5),
+            // A few photos from each of the newest albums
+            'photos' => Gallery::latest()->latest('id')->take(3)->get()->flatMap(fn ($gallery) => collect($gallery->images)->filter()->take(2)),
+            'achievers' => Achiever::approved()->orderByDesc('year')->latest('id')->take(4)->get(),
         ]);
     }
 

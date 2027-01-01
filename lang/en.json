@@ -199,6 +199,9 @@
     "मुख्य अतिथि": "Chief guest",
     "दान के लिए भुगतान QR कोड": "Payment QR code for donations",
     "कॉपी हो गया": "Copied",
+    "किसी भी UPI ऐप से स्कैन करें": "Scan with any UPI app",
+    "UPI ऐप से दान करें": "Donate with a UPI app",
+    "UPI ID कॉपी करें": "Copy UPI ID",
     "बैंक विवरण कॉपी करें": "Copy bank details",
     "पिछली फ़ोटो": "Previous photo",
     "अगली फ़ोटो": "Next photo",
@@ -386,5 +389,11 @@
     "काल भैरव जयंती": "Kaal Bhairav Jayanti",
     "भगवान काल भैरव का पूजन": "Worship of Lord Kaal Bhairav",
     "विवाह पंचमी": "Vivah Panchami",
-    "श्रीराम और सीता का विवाहोत्सव": "Wedding of Shri Ram and Sita"
+    "श्रीराम और सीता का विवाहोत्सव": "Wedding of Shri Ram and Sita",
+    "मुख्य सेवाएँ": "Main services",
+    "सभी उपलब्धियाँ": "All achievers",
+    "अर्थ": "Meaning",
+    "पर्यावरण की रक्षा, ऊर्जा संरक्षण और जैव विविधता के लिए काम।": "Protecting the environment, saving energy and supporting biodiversity.",
+    "शिक्षा, संसाधन और सहयोग, ताकि हर परिवार आगे बढ़ सके।": "Education, resources and support so that every family can move ahead.",
+    "पारंपरिक ज्ञान के साथ नए विचारों और तकनीक को अपनाना।": "Bringing new ideas and technology to traditional knowledge."
 }

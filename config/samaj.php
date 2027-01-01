@@ -16,6 +16,12 @@ return [
         'primary' => '#8c1d18',
         'secondary' => '#f4a018',
     ],
+    // Must match the code in public/theme_1/img/upi-qr.svg. A QR uploaded in the admin settings replaces both.
+    'upi' => [
+        'id' => 'yespay.jodsjccb00019@yesbankltd',
+        'link' => 'upi://pay?mc=8661&pa=yespay.jodsjccb00019@yesbankltd&pn=KANYAKUBJ%20BRAHMAN%20SAMAJ%20JODHPUR',
+    ],
+
     'bank' => [
         'बैंक का नाम' => 'Jodhpur Central District Co-op Bank Ltd',
         'खाताधारक' => 'Kanya Kubj Brahman Samaj Jodhpur',

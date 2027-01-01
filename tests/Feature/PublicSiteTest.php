@@ -104,7 +104,7 @@ class PublicSiteTest extends TestCase
 
     public function test_event_dates_and_times_appear_only_when_filled(): void
     {
-        // The home page lists upcoming events only, so the clock must stay before the event.
+        // Keeps the event upcoming, whatever today's date is.
         $this->travelTo('2026-12-30 09:00:00');
 
         Event::create(['title' => 'बिना तिथि', 'venue' => 'सभागार']);
@@ -114,7 +114,6 @@ class PublicSiteTest extends TestCase
 
         $this->assertStringContainsString('10:00 AM', $html);
         $this->assertDoesNotMatchRegularExpression('/बिना तिथि[\s\S]{0,400}heroicon-o-clock/', $html);
-        $this->get('/')->assertOk()->assertSee('बिना तिथि')->assertSee('पूरी तिथि');
     }
 
     public function test_admin_choice_decides_past_or_upcoming_before_dates_do(): void
@@ -133,7 +132,49 @@ class PublicSiteTest extends TestCase
             $this->assertSame(Event::past()->whereKey($event->id)->exists(), $event->isPast(), $event->title);
         }
         $this->get('/events')->assertOk()->assertSee('no dates, past');
-        $this->get('/')->assertOk()->assertDontSee('no dates, past');
+    }
+
+    public function test_home_shows_approved_achievers_and_album_photos_but_no_events_committee_or_tributes(): void
+    {
+        $event = Event::create(['title' => 'नया शिविर', 'venue' => 'मंदिर']);
+        \App\Models\Gallery::create(['event_id' => $event->id, 'images' => ['camp.jpg', 'b.jpg', 'third.jpg']]);
+        $tenure = Tenure::create(['title' => 'पदाधिकारी (2020-2021)', 'status' => true]);
+        CommitteeMember::create(['name' => 'Officer', 'position' => 'अध्यक्ष', 'tenure_id' => $tenure->id, 'order_number' => 1]);
+        Tribute::create(['name' => 'Remembered', 'd_o_d' => '2024-02-01', 'description' => 'x', 'is_approved' => true]);
+        foreach ([true, false] as $approved) {
+            \App\Models\Achiever::create(['name' => $approved ? 'Shown A' : 'Hidden A', 'field' => 'खेल', 'year' => 2024, 'description' => 'x', 'image' => 'a.jpg', 'is_approved' => $approved]);
+        }
+
+        $this->get('/')->assertOk()
+            ->assertSee('storage/camp.jpg', false)->assertDontSee('third.jpg')
+            ->assertSee('Shown A')->assertDontSee('Hidden A')
+            ->assertDontSee('नया शिविर')->assertDontSee('Officer')->assertDontSee('Remembered');
+    }
+
+    public function test_donation_shows_the_upi_code_with_matching_id_and_link(): void
+    {
+        $id = config('samaj.upi.id');
+        parse_str(parse_url(config('samaj.upi.link'), PHP_URL_QUERY), $link);
+
+        $this->assertSame(['mc' => '8661', 'pa' => $id, 'pn' => 'KANYAKUBJ BRAHMAN SAMAJ JODHPUR'], $link);
+        $this->assertFileExists(public_path('theme_1/img/upi-qr.svg'));
+        $this->get('/')->assertSee('theme_1/img/upi-qr.svg', false)->assertSee($id)->assertSee('href="upi://pay?', false);
+    }
+
+    public function test_quote_of_the_day_is_clean_and_stays_the_same_all_day(): void
+    {
+        \App\Models\Quote::create(['quote' => "पहला विचार।\"  \n(अर्थ: पहला अर्थ।)", 'author' => 'क']);
+        \App\Models\Quote::create(['quote' => 'दूसरा विचार।', 'author' => 'ख']);
+        $this->assertSame(['पहला विचार।', 'पहला अर्थ।'], \App\Models\Quote::first()->parts());
+
+        $shown = function (string $time) {
+            $this->travelTo(\Carbon\Carbon::parse($time, 'Asia/Kolkata'));
+            preg_match('/<blockquote>(.*?)<\/blockquote>/', $this->get('/')->getContent(), $match);
+
+            return $match[1];
+        };
+        $this->assertSame($shown('2026-12-30 00:05'), $shown('2026-12-30 23:55'));
+        $this->assertNotSame($shown('2026-12-30 12:00'), $shown('2026-12-31 12:00'));
     }
 
     public function test_unapproved_members_are_not_public(): void

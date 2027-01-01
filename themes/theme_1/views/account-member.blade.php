@@ -19,6 +19,7 @@
                         <div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>
                     @endforeach
                 </dl>
+                @include('partials.member-businesses', ['owner' => $person])
                 @if ($mobile)
                     <div class="actions" style="margin-top:24px">
                         <a class="btn ghost" href="https://wa.me/91{{ $mobile }}" target="_blank" rel="noopener noreferrer">WhatsApp</a>

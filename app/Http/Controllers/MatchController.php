@@ -133,12 +133,7 @@ class MatchController extends Controller
             'about' => ['nullable', 'string', 'max:1500', $clean],
             'family' => ['nullable', 'string', 'max:1500', $clean],
             'expectations' => ['nullable', 'string', 'max:1500', $clean],
-            'photo' => ['bail', 'nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192', function ($attribute, $value, $fail) {
-                [$width, $height] = @getimagesize($value->getRealPath()) ?: [0, 0];
-                if (! $width || $width * $height > 50_000_000) {
-                    $fail(__('यह फ़ोटो पढ़ी नहीं जा सकी। कृपया दूसरी फ़ोटो चुनें।'));
-                }
-            }],
+            'photo' => PrivatePhoto::rules(),
             'consent' => ['accepted'],
         ], ['consent.accepted' => __('उम्मीदवार की सहमति ज़रूरी है।')]);
 

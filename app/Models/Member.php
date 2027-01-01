@@ -107,7 +107,10 @@ class Member extends Authenticatable
         });
 
         // One by one, so that their private photos are deleted too.
-        static::deleting(fn (Member $member) => $member->matchProfiles->each->delete());
+        static::deleting(function (Member $member) {
+            $member->matchProfiles->each->delete();
+            $member->businesses->each->delete();
+        });
 
         // Built from the row id, so it is unique and never changes.
         static::created(function (Member $member) {
@@ -142,9 +145,20 @@ class Member extends Authenticatable
         return $this->email && $this->email_verified_at && $this->email_alerts;
     }
 
-    public function canUseMatrimonial(): bool
+    public function businesses()
+    {
+        return $this->hasMany(Business::class);
+    }
+
+    /** Approved by the committee, with a fee that is still valid. */
+    public function isPaidMember(): bool
     {
         return $this->is_active && $this->hasPaidMembership();
+    }
+
+    public function canUseMatrimonial(): bool
+    {
+        return $this->isPaidMember();
     }
 
     /** Interests from other families that wait for an answer, for the badge on the tab. */

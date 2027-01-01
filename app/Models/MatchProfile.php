@@ -2,16 +2,18 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\NeedsApproval;
 use App\Support\MemberAlert;
 use App\Support\Site;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Validation\ValidationException;
 
 /** A marriage profile that a paid member keeps for themselves or a relative. Seen only by other paid members, after approval. */
 class MatchProfile extends Model
 {
+    use NeedsApproval;
+
     public const LIMIT = 5;
 
     public const GENDERS = ['male' => 'वर / Groom', 'female' => 'वधू / Bride'];
@@ -137,22 +139,8 @@ class MatchProfile extends Model
         ]);
     }
 
-    /** Changes with the content, so that an admin never approves something other than what they read. */
-    public function version(): string
+    protected function announceDecision(): void
     {
-        return md5(json_encode([$this->only([...$this->fillable, 'photo', 'status'])]));
-    }
-
-    public function decide(string $status, string $seen, ?string $note = null): void
-    {
-        $this->getConnection()->transaction(function () use ($status, $seen, $note) {
-            $row = self::lockForUpdate()->find($this->id);
-            if (! $row || $row->version() !== $seen) {
-                throw ValidationException::withMessages(['status' => 'The family changed this profile while you were reading. Open it again.']);
-            }
-            $row->forceFill(['status' => $status, 'note' => $note, 'reviewed_by' => auth()->id(), 'reviewed_at' => now()])->save();
-        });
-        $this->refresh();
         MemberAlert::profileDecided($this);
     }
 }

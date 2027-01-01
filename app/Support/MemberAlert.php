@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Jobs\SendMemberAlert;
+use App\Models\Business;
 use App\Models\MatchInterest;
 use App\Models\MatchProfile;
 use App\Models\Member;
@@ -102,6 +103,19 @@ class MemberAlert
                 : [__('कारण').': '.$profile->note, __('प्रोफ़ाइल ठीक करके आप उसे फिर भेज सकते हैं।')],
             'button' => __('मेरी प्रोफ़ाइल देखें'),
             'path' => '/account/matrimonial/mine',
+        ]);
+    }
+
+    public static function businessDecided(Business $business): void
+    {
+        $approved = $business->status === 'approved';
+        self::send($business->member, fn () => [
+            'title' => $approved ? __('आपका व्यापार सूची में जुड़ गया है') : __('आपका व्यापार स्वीकृत नहीं हुआ'),
+            'lines' => $approved
+                ? [__(':name अब वेबसाइट पर सबको दिख रहा है।', ['name' => $business->name])]
+                : [__('कारण').': '.$business->note, __('जानकारी ठीक करके आप उसे फिर भेज सकते हैं।')],
+            'button' => $approved ? __('सूची में देखें') : __('मेरा व्यापार देखें'),
+            'path' => $approved ? "/business/{$business->id}" : '/account/business',
         ]);
     }
 

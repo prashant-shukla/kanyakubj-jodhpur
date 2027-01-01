@@ -25,6 +25,7 @@
                             <li>@svg('heroicon-o-check', 'ico') {{ __('सदस्यता कार्ड पर सदस्यता और वैधता') }}</li>
                             <li>@svg('heroicon-o-check', 'ico') {{ __('सदस्य सूची में सत्यापित निशान') }}</li>
                             <li>@svg('heroicon-o-check', 'ico') {{ __('परिवार के लिए विवाह प्रोफ़ाइल और रुचियाँ') }}</li>
+                            <li>@svg('heroicon-o-check', 'ico') {{ __('वेबसाइट की व्यापार सूची में आपका व्यापार') }}</li>
                             <li>@svg('heroicon-o-check', 'ico') {{ __('भुगतान की रसीद (PDF)') }}</li>
                         </ul>
                         @if ($member->canPay($plan) && $online)

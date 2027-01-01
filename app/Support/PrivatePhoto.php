@@ -10,6 +10,17 @@ use Illuminate\Validation\ValidationException;
 /** Saves a photo outside the public folder. It is drawn again, which removes hidden data such as the place it was taken. */
 class PrivatePhoto
 {
+    /** The pixel limit keeps a small file from unpacking into more memory than the server has. */
+    public static function rules(): array
+    {
+        return ['bail', 'nullable', 'file', 'mimes:jpg,jpeg,png,webp', 'max:8192', function ($attribute, $value, $fail) {
+            [$width, $height] = @getimagesize($value->getRealPath()) ?: [0, 0];
+            if (! $width || $width * $height > 50_000_000) {
+                $fail(__('यह फ़ोटो पढ़ी नहीं जा सकी। कृपया दूसरी फ़ोटो चुनें।'));
+            }
+        }];
+    }
+
     public static function store(UploadedFile $file, string $folder): string
     {
         $image = @imagecreatefromstring((string) file_get_contents($file->getRealPath()))

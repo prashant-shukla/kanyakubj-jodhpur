@@ -24,6 +24,7 @@
                         <div class="locked"><dt>{{ $label }}</dt><dd>@svg('heroicon-o-lock-closed', 'ico') {{ __('केवल सदस्यों के लिए') }}</dd></div>
                     @endforeach
                 </dl>
+                @include('partials.member-businesses', ['owner' => $member])
                 @include('partials.member-gate', ['person' => $member])
             </div>
         </div>

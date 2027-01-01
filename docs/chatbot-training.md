@@ -41,6 +41,9 @@ https://kanyakubj-jodhpur.pacificsoftwares.com/events पर। आगामी 
 **कार्यकारिणी और सदस्य सूची / Committee and member list?**
 कार्यकारिणी: https://kanyakubj-jodhpur.pacificsoftwares.com/members । सदस्य सूची: https://kanyakubj-jodhpur.pacificsoftwares.com/members-details
 
+**समाज के व्यापार कहाँ देखें? / Where is the business directory?**
+https://kanyakubj-jodhpur.pacificsoftwares.com/business पर नाम, शहर या श्रेणी से खोजें। सशुल्क सदस्य लॉगिन करके "मेरा व्यापार" से अपना व्यापार जोड़ सकते हैं; वह समिति की स्वीकृति के बाद दिखता है।
+
 **श्रद्धांजलि कैसे भेजें? / How do I submit a tribute?**
 https://kanyakubj-jodhpur.pacificsoftwares.com/tribute पर भेजें। समिति की स्वीकृति के बाद वह वेबसाइट पर दिखती है।
 

@@ -8,7 +8,7 @@
             @foreach ($options as $key => $text)<option value="{{ $key }}" @selected((string) $value === (string) $key)>{{ \App\Support\Site::label($text) }}</option>@endforeach
         </select>
     @elseif ($type === 'textarea')
-        <textarea id="{{ $name }}" name="{{ $name }}" maxlength="1500" @error($name) aria-invalid="true" aria-describedby="{{ $name }}-err" @enderror>{{ $value }}</textarea>
+        <textarea id="{{ $name }}" name="{{ $name }}" maxlength="1500" @required($required) @error($name) aria-invalid="true" aria-describedby="{{ $name }}-err" @enderror>{{ $value }}</textarea>
     @else
         <input id="{{ $name }}" name="{{ $name }}" type="{{ $type }}" value="{{ $type === 'date' ? substr((string) $value, 0, 10) : $value }}" @required($required) @error($name) aria-invalid="true" aria-describedby="{{ $name }}-err" @enderror>
     @endisset

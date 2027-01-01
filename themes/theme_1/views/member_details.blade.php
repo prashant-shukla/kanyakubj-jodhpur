@@ -6,6 +6,7 @@
     @include('partials.title', ['heading' => __('सदस्य सूची'), 'lead' => __('समाज के पंजीकृत परिवार।'), 'image' => 'gathering'])
 
     <section class="band">
+        @include('partials.member-gate')
         <form class="filter" action="{{ url('members-details') }}" style="margin-bottom:28px" role="search">
             <label class="sr" for="q">{{ __('नाम से खोजें') }}</label>
             <input class="select" id="q" type="search" name="q" value="{{ $search }}" placeholder="{{ __('नाम से खोजें') }}">
@@ -21,16 +22,20 @@
         </form>
 
         @if ($members->isNotEmpty())
-            <div class="dir">
+            <div class="dir ringed cards">
                 @foreach ($members as $member)
-                    <a href="{{ url("members-detail/{$member->id}") }}">
+                    <article><a href="{{ url("members-detail/{$member->id}") }}">
                         @if ($member->avatar)
                             <img src="{{ Site::media($member->avatar) }}" alt="" loading="lazy">
                         @else
                             <span class="avatar" aria-hidden="true">{{ grapheme_substr($member->first_name, 0, 1) }}</span>
                         @endif
-                        <span><b>{{ $member->full_name }}</b><br><small>{{ collect([Site::label($member->gotra_label), $member->occupation])->filter()->implode(' · ') }}</small></span>
-                    </a>
+                        <span><b>{{ $member->full_name }}</b>
+                            @foreach (array_filter([__('गोत्र') => Site::label($member->gotra_label), __('व्यवसाय') => $member->occupation]) as $label => $value)
+                                <br><small>{{ $label }}:</small> {{ $value }}
+                            @endforeach
+                        </span>
+                    </a></article>
                 @endforeach
             </div>
             @if ($members->hasPages())

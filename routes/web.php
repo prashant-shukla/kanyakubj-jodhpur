@@ -10,6 +10,7 @@ use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\MemberAccountController;
+use App\Http\Controllers\MemberAlertController;
 use App\Http\Controllers\MemberConnectController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberDirectoryController;
@@ -43,6 +44,10 @@ Route::middleware(SetSiteLocale::class)->group(function () {
     Route::get('/registration-success', [MemberAccountController::class, 'registered']);
     Route::get('/registration-success/pdf', [MemberAccountController::class, 'registeredPdf'])->middleware('throttle:20,1');
 
+    // Links inside emails, checked by signature
+    Route::get('/alerts/{id}/{action}', [MemberAlertController::class, 'show'])->whereNumber('id')->whereIn('action', ['confirm', 'off'])->middleware('throttle:60,1')->name('alerts');
+    Route::post('/alerts/{id}/{action}', [MemberAlertController::class, 'apply'])->whereNumber('id')->whereIn('action', ['confirm', 'off'])->middleware('throttle:60,1');
+
     // Member login
     Route::get('/login', [MemberAccountController::class, 'loginForm'])->name('login');
     Route::post('/login', [MemberAccountController::class, 'login'])->middleware('throttle:20,1');
@@ -54,6 +59,8 @@ Route::middleware(SetSiteLocale::class)->group(function () {
         Route::get('/account/edit', [MemberAccountController::class, 'edit']);
         Route::post('/account/edit/withdraw', [MemberAccountController::class, 'withdraw']);
         Route::post('/account/sharing', [MemberAccountController::class, 'sharing']);
+        Route::post('/account/alerts', [MemberAlertController::class, 'save'])->middleware('throttle:20,1');
+        Route::post('/account/alerts/resend', [MemberAlertController::class, 'resend'])->middleware('throttle:10,1');
         Route::get('/account/members', [MemberDirectoryController::class, 'index']);
         Route::get('/account/members/{id}', [MemberDirectoryController::class, 'show'])->whereNumber('id');
         Route::get('/account/members/{id}/contact', [MemberDirectoryController::class, 'contact'])->whereNumber('id');

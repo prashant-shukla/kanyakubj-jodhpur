@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MemberAlert;
 use App\Support\Site;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -69,6 +70,8 @@ class Member extends Authenticatable
 
     protected $hidden = ['password'];
 
+    protected $attributes = ['email_alerts' => true, 'lang' => 'hi'];
+
     /** There is no "remember me", so no token column. */
     protected $rememberTokenName = '';
 
@@ -79,6 +82,8 @@ class Member extends Authenticatable
         'blood_donor' => 'boolean',
         'show_blood' => 'boolean',
         'password' => 'hashed',
+        'email_verified_at' => 'datetime',
+        'email_alerts' => 'boolean',
     ];
 
     protected static function booted(): void
@@ -87,6 +92,18 @@ class Member extends Authenticatable
         static::saving(function (Member $member) {
             $member->avatar ??= '';
             $member->blood_group ??= '';
+
+            // A new address gets nothing until its owner confirms it.
+            $member->email = strtolower(trim((string) $member->email)) ?: null;
+            if ($member->isDirty('email')) {
+                $member->email_verified_at = null;
+            }
+        });
+
+        static::updated(function (Member $member) {
+            if ($member->wasChanged('is_active') && $member->is_active) {
+                MemberAlert::memberApproved($member);
+            }
         });
 
         // One by one, so that their private photos are deleted too.
@@ -117,6 +134,12 @@ class Member extends Authenticatable
     public function matchProfiles()
     {
         return $this->hasMany(MatchProfile::class);
+    }
+
+    /** Emails go only to a confirmed address. */
+    public function wantsAlerts(): bool
+    {
+        return $this->email && $this->email_verified_at && $this->email_alerts;
     }
 
     public function canUseMatrimonial(): bool
@@ -353,6 +376,7 @@ class Member extends Authenticatable
             Site::label('जन्मतिथि / Date of Birth') => Site::date($this->dob),
             Site::label('पिता का नाम / Father\'s Name') => $this->father_name,
             Site::label('मोबाइल नंबर / Mobile') => $this->mobile,
+            Site::label('ईमेल / Email') => $this->email,
             Site::label('व्यवसाय / Occupation') => $this->occupation,
             Site::label('गोत्र / Gotra') => Site::label($this->gotra_label),
             Site::label('अस्पद / Aspad') => $this->aspad,

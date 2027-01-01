@@ -11,8 +11,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
-        // Cashfree cannot send our form token; its signature is checked instead.
-        $middleware->validateCsrfTokens(except: ['payments/cashfree/webhook']);
+        // Cashfree and the "unsubscribe" button of mail apps cannot send our form token; their signature is checked instead.
+        $middleware->validateCsrfTokens(except: ['payments/cashfree/webhook', 'alerts/*/off']);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

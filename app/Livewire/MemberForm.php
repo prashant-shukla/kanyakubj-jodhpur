@@ -3,6 +3,7 @@
 namespace App\Livewire;
 
 use App\Models\Member;
+use App\Support\MemberAlert;
 use App\Support\Site;
 use Filament\Forms\Components\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -88,6 +89,9 @@ class MemberForm extends Component implements HasForms
                 ->validationMessages(['regex' => __('10 अंकों का मोबाइल नंबर लिखें।')])
                 ->helperText(__('10 अंक। यही नंबर लॉगिन के लिए आपका यूज़रनेम होगा।'))
                 ->unique(Member::class, 'mobile', ignorable: fn () => $this->member()),
+            // Members change it on their account page, without waiting for the committee.
+            ...($this->member() ? [] : [TextInput::make('email')->label(Site::label('ईमेल / Email'))->email()->rule('email:rfc,filter')->maxLength(255)
+                ->helperText(__('वैकल्पिक। स्वीकृति और संदेशों की सूचना के लिए। दूसरे सदस्यों को नहीं दिखता।'))]),
             TextInput::make('occupation')->label(Site::label('व्यवसाय / Occupation'))->maxLength(255),
             Select::make('gotra')->label(Site::label('गोत्र / Gotra'))->options(array_map(Site::label(...), Member::GOTRAS))->required(),
             TextInput::make('aspad')->label(Site::label('अस्पद / Aspad'))->maxLength(255),
@@ -137,7 +141,10 @@ class MemberForm extends Component implements HasForms
         }
 
         // is_active stays false until an admin approves the application.
-        $member = Member::create($data);
+        $member = Member::create($data + ['lang' => app()->getLocale()]);
+        if ($member->email) {
+            MemberAlert::confirmEmail($member);
+        }
 
         // Lets only this visitor see the login details and download the form.
         session(['registered_member' => $member->id]);

@@ -16,6 +16,9 @@
         @elseif ($update?->reviewed_at?->gt(now()->subDays(30)))
             <p class="notice">@svg('heroicon-o-check-circle', 'ico') {{ __('समिति ने आपका बदलाव स्वीकार कर लिया है।') }}</p>
         @endif
+        @if (! $member->email)
+            <p class="notice wait">@svg('heroicon-o-envelope', 'ico') <span>{{ __('संदेश, रुचि और समिति के निर्णय की सूचना पाने के लिए अपना ईमेल जोड़ें।') }} <a href="#alerts">{{ __('अभी जोड़ें') }}</a></span></p>
+        @endif
         @if ($member->daysToBirthday() === 0)
             <p class="notice">@svg('heroicon-o-cake', 'ico') {{ __('जन्मदिन की हार्दिक शुभकामनाएँ! समाज की ओर से आपको ढेरों आशीर्वाद।') }}</p>
         @endif
@@ -81,6 +84,24 @@
                     <label><input type="checkbox" name="blood_donor" value="1" @checked($member->blood_donor)> {{ __('मैं रक्तदान के लिए तैयार हूँ: मेरा ब्लड ग्रुप और मोबाइल नंबर दिखाएँ') }}</label>
                     @unless ($member->blood_group)<p>{{ __('आपका ब्लड ग्रुप दर्ज नहीं है। रक्तदाता सूची के लिए उसे "जानकारी बदलें" से जोड़ें।') }}</p>@endunless
                     <button class="btn small" type="submit">{{ __('पसंद सहेजें') }}</button>
+                </form>
+                <form class="login-card checks" id="alerts" action="{{ url('account/alerts') }}" method="POST">
+                    @csrf
+                    <h2>{{ __('ईमेल सूचनाएँ') }}</h2>
+                    <p>{{ __('नए संदेश, नंबर के अनुरोध, विवाह रुचि, समिति के निर्णय और सदस्यता नवीनीकरण की सूचना ईमेल पर पाएँ। आपका ईमेल दूसरे सदस्यों को नहीं दिखता।') }}</p>
+                    <div class="email">
+                        <label for="email">{{ __('ईमेल') }}</label>
+                        <input class="select" id="email" name="email" type="email" maxlength="255" autocomplete="email" value="{{ old('email', $member->email) }}" @error('email') aria-invalid="true" aria-describedby="email-err" @enderror>
+                        @error('email')<p class="err" id="email-err">{{ $message }}</p>@enderror
+                    </div>
+                    @if ($member->email)
+                        <p>@if ($member->email_verified_at)@svg('heroicon-o-check-circle', 'ico') {{ __('ईमेल की पुष्टि हो चुकी है।') }}@else{{ __('इस ईमेल की पुष्टि बाकी है। हमारे भेजे लिंक को खोलें; स्पैम फ़ोल्डर भी देखें।') }}@endif</p>
+                    @endif
+                    <label><input type="checkbox" name="email_alerts" value="1" @checked($errors->has('email') ? old('email_alerts') : $member->email_alerts)> {{ __('मुझे ईमेल पर सूचनाएँ भेजें') }}</label>
+                    <div class="actions">
+                        <button class="btn small" type="submit">{{ __('सहेजें') }}</button>
+                        @if ($member->email && ! $member->email_verified_at)<button class="btn ghost small" type="submit" formaction="{{ url('account/alerts/resend') }}" formnovalidate>{{ __('लिंक फिर भेजें') }}</button>@endif
+                    </div>
                 </form>
             </div>
         </div>

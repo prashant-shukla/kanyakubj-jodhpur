@@ -6,6 +6,7 @@ use App\Models\MatchInterest;
 use App\Models\Member;
 use App\Models\MemberLink;
 use App\Models\MemberMessage;
+use App\Support\MemberAlert;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -62,7 +63,13 @@ class MemberConnectController extends Controller
             return back()->with('error', __('इस सदस्य को संदेश नहीं भेजा जा सकता।'));
         }
 
+        $waiting = MemberMessage::where('from_id', $this->me()->id)->where('to_id', $person->id)->whereNull('read_at')->exists();
         MemberMessage::create(['from_id' => $this->me()->id, 'to_id' => $person->id, 'body' => $body]);
+
+        // One email for the first unread message, not for every line of a chat.
+        if (! $waiting) {
+            MemberAlert::message($person, $this->me());
+        }
 
         return redirect("/account/messages/{$person->id}#end");
     }
@@ -89,8 +96,12 @@ class MemberConnectController extends Controller
 
         if ($me->canContact($person) && ! $person->mobileFor($me)) {
             $link = $me->links()->firstOrCreate(['type' => 'number', 'other_id' => $person->id], ['status' => 'pending']);
-            if ($link->canAskAgain()) {
+            $again = $link->canAskAgain();
+            if ($again) {
                 $link->update(['status' => 'pending']);
+            }
+            if ($again || $link->wasRecentlyCreated) {
+                MemberAlert::numberAsked($person, $me);
             }
         }
 
@@ -103,6 +114,11 @@ class MemberConnectController extends Controller
         $answer = $request->validate(['answer' => 'required|in:yes,no'])['answer'];
         $row = MemberLink::where('other_id', $this->me()->id)->where('type', 'number')->findOrFail($link);
         $row->update(['status' => $answer === 'yes' ? 'accepted' : 'declined']);
+
+        // A no is never announced; to the person who asked, it looks unanswered.
+        if ($answer === 'yes' && $row->wasChanged('status') && $row->member->is_active) {
+            MemberAlert::numberShared($row->member, $this->me());
+        }
 
         return redirect('/account/messages')->with('success', $answer === 'yes' ? __('अब यह सदस्य आपका मोबाइल नंबर देख सकता है।') : __('यह सदस्य आपका मोबाइल नंबर नहीं देख सकेगा।'));
     }

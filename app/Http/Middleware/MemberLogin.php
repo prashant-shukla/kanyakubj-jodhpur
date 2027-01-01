@@ -21,6 +21,11 @@ class MemberLogin
         }
 
         if (! $member) {
+            // Links in emails lead to one page; the login returns there.
+            if ($request->isMethod('GET') && $request->is('account/*')) {
+                $request->session()->put('member_page', $request->getRequestUri());
+            }
+
             return redirect('/login');
         }
 

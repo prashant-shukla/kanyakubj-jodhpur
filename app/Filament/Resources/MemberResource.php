@@ -64,6 +64,8 @@ class MemberResource extends Resource
                 ->columns(3)
                 ->schema([
                     Forms\Components\TextInput::make('mobile')->label('मोबाइल नंबर / Mobile')->tel()->required()->regex('/^[6-9]\d{9}$/')->validationMessages(['regex' => 'Enter a 10-digit mobile number.'])->helperText('10 digits. The member logs in with this number.')->unique(ignoreRecord: true),
+                    Forms\Components\TextInput::make('email')->label('ईमेल / Email')->email()->rule('email:rfc,filter')->maxLength(255)
+                        ->helperText(fn (?Member $record) => $record?->email_verified_at ? 'Confirmed by the member. A new address must be confirmed again.' : 'Used for alerts. The member gets a link to confirm it first.'),
                     Forms\Components\TextInput::make('resident_phone')->label('फोन (निवास) / Resident Phone')->tel()->maxLength(20),
                     Forms\Components\TextInput::make('office_phone')->label('फोन (कार्यालय) / Office Phone')->tel()->maxLength(20),
                     Forms\Components\Textarea::make('residential_address')->label('निवास पता / Residential Address')->rows(3)->columnSpanFull(),

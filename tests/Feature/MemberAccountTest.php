@@ -117,6 +117,7 @@ class MemberAccountTest extends TestCase
         $waiting = $this->member(['first_name' => 'Waiting', 'mobile' => '9666666666']);
 
         $this->get('/account/members')->assertRedirect('/login');
+        $this->flushSession();
         $this->signIn(['is_active' => true]);
 
         $this->get('/account/members?lang=en')->assertOk()->assertSee('Private Test')->assertSee('Shared Test')->assertSee('Blood donor B-</i>', false)->assertSee($private->member_no)

@@ -61,13 +61,13 @@ class MemberAccountController extends Controller
         $request->session()->forget('registered_member');
         $request->session()->put('member_password', $member->passwordStamp());
 
-        return redirect('/account');
+        return redirect($request->session()->pull('member_page', '/account'));
     }
 
     public function logout(Request $request)
     {
         Auth::guard('member')->logout();
-        $request->session()->forget(['registered_member', 'member_password']);
+        $request->session()->forget(['registered_member', 'member_password', 'member_page']);
         $request->session()->regenerate(true);
         $request->session()->regenerateToken();
 
@@ -77,6 +77,11 @@ class MemberAccountController extends Controller
     public function account()
     {
         $member = Auth::guard('member')->user();
+
+        // Emails follow the language the member uses on the site.
+        if ($member->lang !== app()->getLocale()) {
+            $member->updateQuietly(['lang' => app()->getLocale()]);
+        }
 
         return view('account', [
             'member' => $member,

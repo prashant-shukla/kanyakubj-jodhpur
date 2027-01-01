@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MemberAlert;
 use App\Support\Site;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -124,6 +125,7 @@ class MemberUpdate extends Model
 
         self::deletePhoto($oldPhoto);
         $this->refresh();
+        MemberAlert::updateDecided($this);
     }
 
     public function decline(string $note): void
@@ -131,6 +133,7 @@ class MemberUpdate extends Model
         DB::transaction(fn () => $this->lockPending()->close('declined', $note));
         self::deletePhoto($this->new_values['avatar'] ?? null);
         $this->refresh();
+        MemberAlert::updateDecided($this);
     }
 
     public function withdraw(): void

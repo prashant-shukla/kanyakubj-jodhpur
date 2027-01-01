@@ -19,7 +19,12 @@
                     @foreach ($details as $label => $value)
                         <div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>
                     @endforeach
+                    {{-- The same rows for everyone, so that they do not tell which details a member filled in --}}
+                    @foreach ([__('पिता का नाम'), __('जन्मदिन'), __('पता'), __('परिवार')] as $label)
+                        <div class="locked"><dt>{{ $label }}</dt><dd>@svg('heroicon-o-lock-closed', 'ico') {{ __('केवल सदस्यों के लिए') }}</dd></div>
+                    @endforeach
                 </dl>
+                @include('partials.member-gate', ['person' => $member])
             </div>
         </div>
     </section>

@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\MemberAlert;
 use App\Support\Site;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Model;
@@ -152,5 +153,6 @@ class MatchProfile extends Model
             $row->forceFill(['status' => $status, 'note' => $note, 'reviewed_by' => auth()->id(), 'reviewed_at' => now()])->save();
         });
         $this->refresh();
+        MemberAlert::profileDecided($this);
     }
 }

@@ -24,6 +24,7 @@
                     </dl>
                     <p>{{ __('यह जानकारी लिख लें या आवेदन की PDF डाउनलोड कर लें। पहली बार लॉगिन करते ही अपना पासवर्ड बदलें।') }}</p>
                 </div>
+                @if ($member->email && ! $member->email_verified_at)<p>{{ __('आपके ईमेल पर एक लिंक भेजा गया है। सूचनाएँ पाने के लिए उससे ईमेल की पुष्टि करें।') }}</p>@endif
                 <div class="actions">
                     <a class="btn" href="{{ url('registration-success/pdf') }}">@svg('heroicon-o-arrow-down-tray', 'ico') {{ __('आवेदन की PDF डाउनलोड करें') }}</a>
                     <a class="btn ghost" href="{{ url('login') }}">{{ __('लॉगिन करें') }}</a>

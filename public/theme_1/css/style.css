@@ -609,6 +609,19 @@ dialog .body { padding: 12px 26px 26px; }
 .plan form { margin-top: auto; }
 .plan .btn { width: 100%; }
 
+.checks .email { width: 100%; max-width: 420px; display: grid; gap: 6px; }
+.checks .email label { font-weight: 600; }
+.checks .email input { width: 100%; height: auto; margin: 0; }
+.checks .email .err { color: var(--bad); }
+
+/* Public members pages: what needs a login */
+.gate { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; padding: 18px 22px; margin: 24px 0; background: var(--wash); border: 1px solid var(--line); border-left: 4px solid var(--secondary); border-radius: var(--r); }
+.gate > .ico { width: 30px; height: 30px; color: var(--accent); }
+.gate > div:not(.actions) { flex: 1 1 260px; min-width: 0; }
+.gate b { font-size: 1.125rem; }
+.gate p { margin-top: 4px; color: var(--muted); }
+.record .locked dd { color: var(--muted); font-weight: 400; }
+
 /* Matrimonial section */
 .head-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px 24px; margin-bottom: 24px; }
 .count.light { background: var(--secondary); color: var(--on-secondary); }

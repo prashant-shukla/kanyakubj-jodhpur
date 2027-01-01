@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\MatchInterest;
 use App\Models\MatchProfile;
 use App\Models\Member;
+use App\Support\MemberAlert;
 use App\Support\PrivatePhoto;
 use App\Support\Site;
 use Carbon\Carbon;
@@ -188,7 +189,10 @@ class MatchController extends Controller
             return redirect('/account/matrimonial/mine');
         }
 
-        MatchInterest::firstOrCreate(['from_id' => $from->id, 'to_id' => $to->id]);
+        $interest = MatchInterest::firstOrCreate(['from_id' => $from->id, 'to_id' => $to->id]);
+        if ($interest->wasRecentlyCreated) {
+            MemberAlert::interest($interest);
+        }
 
         return back()->with('success', __('रुचि भेज दी गई है। स्वीकार होने पर दोनों परिवारों को संपर्क दिखेगा।'));
     }
@@ -207,6 +211,9 @@ class MatchController extends Controller
         } elseif ($answer === 'accept') {
             abort_unless($this->canSee($interest->from, $me) && in_array($interest->to->status, ['approved', 'paused'], true), 404);
             $interest->update(['status' => 'accepted']);
+            if ($interest->wasChanged('status')) {
+                MemberAlert::interestAccepted($interest);
+            }
         } else {
             $interest->update(['status' => 'declined']);
         }

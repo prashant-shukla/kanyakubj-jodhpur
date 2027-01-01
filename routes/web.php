@@ -46,6 +46,11 @@ Route::middleware(SetSiteLocale::class)->group(function () {
     Route::get('/members-detail/{id}', [MemberController::class, 'members_detail'])->whereNumber('id');
     Route::view('/register', 'register');
 
+    // Terms, privacy and refunds; the wording is in views/policy, one file for each language
+    foreach (['terms', 'privacy', 'refund'] as $page) {
+        Route::view("/$page", 'policy', ['page' => $page]);
+    }
+
     // The QR code on membership cards. Printed cards carry this address, so it must not change.
     Route::get('/card/{number}/{code}', MemberCardController::class)->middleware('throttle:60,1');
 

@@ -31,6 +31,7 @@
         </div>
         <div class="end">
             <p>© {{ Site::now()->year }} {{ Site::name() }}</p>
+            <p class="legal"><a href="{{ url('terms') }}">{{ __('नियम और शर्तें') }}</a> <a href="{{ url('privacy') }}">{{ __('गोपनीयता नीति') }}</a> <a href="{{ url('refund') }}">{{ __('शुल्क वापसी नीति') }}</a></p>
             @if ($socials)
                 <div class="social">
                     @foreach ($socials as $name => $url)

@@ -783,5 +783,11 @@
     "जाँच का समय": "Checked at",
     "फ़ोटो और नाम को कार्ड दिखाने वाले व्यक्ति से मिलाएँ।": "Compare the photo and name with the person showing the card.",
     "नए संदेश, नंबर के अनुरोध, समिति के निर्णय और सदस्यता नवीनीकरण की सूचना ईमेल पर पाएँ। आपका ईमेल दूसरे सदस्यों को नहीं दिखता।": "Get an email about new messages, number requests, committee decisions and membership renewal. Other members do not see your email.",
-    "सदस्यता :date तक थी। सशुल्क सदस्यों की सुविधाएँ फिर से पाने के लिए नवीनीकरण करें।": "It was valid until :date. Renew to use the features for paid members again."
+    "सदस्यता :date तक थी। सशुल्क सदस्यों की सुविधाएँ फिर से पाने के लिए नवीनीकरण करें।": "It was valid until :date. Renew to use the features for paid members again.",
+    "नियम और शर्तें": "Terms and Conditions",
+    "गोपनीयता नीति": "Privacy Policy",
+    "शुल्क वापसी नीति": "Refund Policy",
+    "अंतिम बदलाव: :date": "Last changed: :date",
+    "आवेदन जमा करके आप इन्हें स्वीकार करते हैं:": "By submitting the application you agree to the:",
+    "शुल्क वापस नहीं किया जाता। भुगतान करके आप इन्हें स्वीकार करते हैं:": "Fees are non-refundable. By paying you agree to the:"
 }

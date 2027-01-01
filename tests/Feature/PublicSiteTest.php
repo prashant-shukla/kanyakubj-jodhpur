@@ -8,11 +8,15 @@ use App\Models\CommitteeMember;
 use App\Models\ContactUs;
 use App\Models\Event;
 use App\Models\EventRegistration;
+use App\Models\Gallery;
 use App\Models\Member;
+use App\Models\Quote;
 use App\Models\Tenure;
 use App\Models\Tribute;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -27,6 +31,7 @@ class PublicSiteTest extends TestCase
         return array_map(fn ($path) => [$path], [
             '/', '/about', '/events', '/members', '/members-details', '/gallery', '/achievers',
             '/tribute', '/contact', '/download', '/register', '/registration-success', '/festivals',
+            '/terms', '/privacy', '/refund',
         ]);
     }
 
@@ -43,6 +48,20 @@ class PublicSiteTest extends TestCase
         $text = str_replace('हिन्दी', '', $html); // the link back to Hindi
 
         $this->assertSame(0, preg_match('/.{0,80}[\x{0900}-\x{097F}]+.{0,80}/u', $text, $left), $left[0] ?? '');
+    }
+
+    public function test_policies_are_linked_and_follow_the_settings(): void
+    {
+        foreach (['/', '/register', '/refund'] as $path) {
+            $this->get($path)->assertSee(url('terms').'"', false)->assertSee(url('privacy').'"', false);
+        }
+        $this->get('/refund?lang=en')->assertSee('Membership fees are non-refundable');
+        $this->get('/refund?lang=hi')->assertSee('सदस्यता शुल्क वापस नहीं किया जाता');
+        $this->get('/terms?lang=en')->assertSee('₹5,100')->assertSee('Matrimonial section')->assertSee('Business directory');
+
+        config(['samaj.features' => ['business' => false, 'matrimonial' => false]]);
+        $this->get('/terms?lang=en')->assertDontSee('Matrimonial section')->assertDontSee('Business directory');
+        $this->get('/privacy?lang=en')->assertDontSee('Matrimonial profiles')->assertDontSee('Business listings');
     }
 
     public function test_language_choice_is_remembered(): void
@@ -137,12 +156,12 @@ class PublicSiteTest extends TestCase
     public function test_home_shows_approved_achievers_and_album_photos_but_no_events_committee_or_tributes(): void
     {
         $event = Event::create(['title' => 'नया शिविर', 'venue' => 'मंदिर']);
-        \App\Models\Gallery::create(['event_id' => $event->id, 'images' => ['camp.jpg', 'b.jpg', 'third.jpg']]);
+        Gallery::create(['event_id' => $event->id, 'images' => ['camp.jpg', 'b.jpg', 'third.jpg']]);
         $tenure = Tenure::create(['title' => 'पदाधिकारी (2020-2021)', 'status' => true]);
         CommitteeMember::create(['name' => 'Officer', 'position' => 'अध्यक्ष', 'tenure_id' => $tenure->id, 'order_number' => 1]);
         Tribute::create(['name' => 'Remembered', 'd_o_d' => '2024-02-01', 'description' => 'x', 'is_approved' => true]);
         foreach ([true, false] as $approved) {
-            \App\Models\Achiever::create(['name' => $approved ? 'Shown A' : 'Hidden A', 'field' => 'खेल', 'year' => 2024, 'description' => 'x', 'image' => 'a.jpg', 'is_approved' => $approved]);
+            Achiever::create(['name' => $approved ? 'Shown A' : 'Hidden A', 'field' => 'खेल', 'year' => 2024, 'description' => 'x', 'image' => 'a.jpg', 'is_approved' => $approved]);
         }
 
         $this->get('/')->assertOk()
@@ -163,12 +182,12 @@ class PublicSiteTest extends TestCase
 
     public function test_quote_of_the_day_is_clean_and_stays_the_same_all_day(): void
     {
-        \App\Models\Quote::create(['quote' => "पहला विचार।\"  \n(अर्थ: पहला अर्थ।)", 'author' => 'क']);
-        \App\Models\Quote::create(['quote' => 'दूसरा विचार।', 'author' => 'ख']);
-        $this->assertSame(['पहला विचार।', 'पहला अर्थ।'], \App\Models\Quote::first()->parts());
+        Quote::create(['quote' => "पहला विचार।\"  \n(अर्थ: पहला अर्थ।)", 'author' => 'क']);
+        Quote::create(['quote' => 'दूसरा विचार।', 'author' => 'ख']);
+        $this->assertSame(['पहला विचार।', 'पहला अर्थ।'], Quote::first()->parts());
 
         $shown = function (string $time) {
-            $this->travelTo(\Carbon\Carbon::parse($time, 'Asia/Kolkata'));
+            $this->travelTo(Carbon::parse($time, 'Asia/Kolkata'));
             preg_match('/<blockquote>(.*?)<\/blockquote>/', $this->get('/')->getContent(), $match);
 
             return $match[1];
@@ -191,7 +210,7 @@ class PublicSiteTest extends TestCase
 
     public function test_visitor_ip_is_taken_from_cloudflare_only(): void
     {
-        \Illuminate\Support\Facades\Route::get('/_ip', fn () => request()->ip());
+        Route::get('/_ip', fn () => request()->ip());
 
         $this->withServerVariables(['REMOTE_ADDR' => '172.64.0.1'])->get('/_ip', ['X-Forwarded-For' => '203.0.113.9'])->assertSee('203.0.113.9');
         $this->withServerVariables(['REMOTE_ADDR' => '198.51.100.7'])->get('/_ip', ['X-Forwarded-For' => '203.0.113.9'])->assertSee('198.51.100.7');
@@ -307,7 +326,7 @@ class PublicSiteTest extends TestCase
     {
         foreach (['आगरा' => '2026-02-01', 'पाली ' => '2026-01-01'] as $title => $date) {
             $event = Event::create(['title' => $title, 'venue' => 'सभागार', 'start_date' => $date]);
-            \App\Models\Gallery::create(['event_id' => $event->id, 'images' => ['a.jpg']]);
+            Gallery::create(['event_id' => $event->id, 'images' => ['a.jpg']]);
         }
 
         $this->get('/gallery')->assertOk()->assertSee('<h2>आगरा</h2>', false)->assertSee('data-swap', false)->assertDontSee('<select', false);

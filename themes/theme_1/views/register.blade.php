@@ -14,5 +14,6 @@
     <section class="band wash register">
         <p style="margin-bottom:20px">{{ __('पहले से पंजीकृत हैं?') }} <a href="{{ url('login') }}">{{ __('लॉगिन करें') }}</a></p>
         @livewire('member-form')
+        <p style="margin-top:18px">{{ __('आवेदन जमा करके आप इन्हें स्वीकार करते हैं:') }} <a href="{{ url('terms') }}" target="_blank">{{ __('नियम और शर्तें') }}</a>, <a href="{{ url('privacy') }}" target="_blank">{{ __('गोपनीयता नीति') }}</a></p>
     </section>
 @endsection

@@ -5,6 +5,8 @@ namespace App\Support;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Str;
+use Mpdf\QrCode\Output\Svg;
+use Mpdf\QrCode\QrCode;
 
 /**
  * Site-wide values for the public pages: admin settings with safe fallbacks.
@@ -104,6 +106,16 @@ class Site
     public static function now(): Carbon
     {
         return Carbon::now(config('samaj.timezone'));
+    }
+
+    /** A QR code as inline SVG that scales with its box. */
+    public static function qr(string $text): string
+    {
+        $code = new QrCode($text, 'M');
+        $code->disableBorder();
+        $svg = (new Svg)->output($code, 300);
+
+        return str_replace('width="300" height="300"><', 'viewBox="0 0 300 300" shape-rendering="crispEdges" aria-hidden="true"><', substr($svg, strpos($svg, '<svg')));
     }
 
     public static function date(mixed $date): string

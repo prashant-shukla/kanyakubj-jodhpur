@@ -42,13 +42,15 @@
 <pagebreak />
 <div class="box" style="left:0;top:0;width:86mm;height:54mm;background-color:#fffaf0"></div>
 <div class="box" style="left:0;top:0;width:86mm;height:2.5mm;background-color:{{ $gold }}"></div>
-<div class="box" style="left:5mm;top:6mm;width:76mm;height:29mm">
+<div class="box" style="left:5mm;top:6mm;width:50mm;height:30mm">
     <table>
         @foreach ($member->cardBack() as $label => $value)
-            <tr><td class="k" style="width:20mm">{{ $label }}</td><td><b>{{ $value }}</b></td></tr>
+            <tr><td class="k" style="width:15mm">{{ $label }}</td><td><b>{{ $value }}</b></td></tr>
         @endforeach
     </table>
 </div>
+<div class="box" style="left:58mm;top:5mm;width:24mm;height:25mm;text-align:center"><barcode code="{{ $member->cardUrl() }}" type="QR" error="M" size="0.92" disableborder="1" /></div>
+<div class="box" style="left:56mm;top:30.5mm;width:28mm;height:6.5mm;text-align:center;font-size:6pt;color:#7a625b">{{ __('सदस्यता जाँचने के लिए स्कैन करें') }}</div>
 <div class="box" style="left:0;top:38mm;width:86mm;height:16mm;background-color:{{ $primary }}"></div>
 <div class="box" style="left:4mm;top:39.5mm;width:78mm;height:13mm;text-align:center;font-size:7pt;color:{{ $on }}">
     <b>{{ __('यह कार्ड मिलने पर कृपया समाज को लौटाएँ') }}</b>

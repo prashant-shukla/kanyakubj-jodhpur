@@ -5,6 +5,8 @@ namespace App\Models;
 use App\Support\Cashfree;
 use App\Support\Site;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
@@ -35,6 +37,25 @@ class MemberPayment extends Model
     public function member()
     {
         return $this->belongsTo(Member::class);
+    }
+
+    /** A fee an admin received in cash, by QR code or by bank transfer. The member is paid at once. */
+    public static function recordOffline(Member $member, array $data): self
+    {
+        return DB::transaction(function () use ($member, $data) {
+            $payment = $member->payments()->create([
+                ...Arr::only($data, ['plan', 'amount', 'method', 'reference']),
+                'status' => 'paid',
+                // Noon in India, so the day stays the same in every time zone.
+                'paid_at' => Carbon::parse(substr($data['paid_at'], 0, 10).' 12:00', config('samaj.timezone'))->utc(),
+            ]);
+            $member->refreshMembership();
+            if (! $member->is_active && ($data['approve'] ?? false)) {
+                $member->update(['is_active' => true]);
+            }
+
+            return $payment;
+        });
     }
 
     public function isPaid(): bool

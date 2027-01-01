@@ -41,6 +41,9 @@ https://kanyakubj-jodhpur.pacificsoftwares.com/events पर। आगामी 
 **कार्यकारिणी और सदस्य सूची / Committee and member list?**
 कार्यकारिणी: https://kanyakubj-jodhpur.pacificsoftwares.com/members । सदस्य सूची: https://kanyakubj-jodhpur.pacificsoftwares.com/members-details
 
+**सदस्यता कार्ड का QR कोड किस काम का है? / What is the QR code on the card for?**
+मोबाइल कैमरे से स्कैन करने पर वेबसाइट बताती है कि सदस्यता अभी मान्य है या नहीं। कार्ड लॉगिन के बाद "मेरी जानकारी" से डाउनलोड होता है।
+
 **समाज के व्यापार कहाँ देखें? / Where is the business directory?**
 https://kanyakubj-jodhpur.pacificsoftwares.com/business पर नाम, शहर या श्रेणी से खोजें। सशुल्क सदस्य लॉगिन करके "मेरा व्यापार" से अपना व्यापार जोड़ सकते हैं; वह समिति की स्वीकृति के बाद दिखता है।
 

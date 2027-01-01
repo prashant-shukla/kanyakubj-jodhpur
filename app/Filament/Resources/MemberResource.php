@@ -4,6 +4,7 @@ namespace App\Filament\Resources;
 
 use App\Filament\Resources\MemberResource\Pages;
 use App\Models\Member;
+use App\Models\MemberPayment;
 use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -113,8 +114,8 @@ class MemberResource extends Resource
                     ->description(fn (Member $record) => $record->member_no, position: 'above')
                     ->description(fn (Member $record) => $record->occupation),
                 Tables\Columns\TextColumn::make('mobile')->searchable()->copyable()->copyMessage('Number copied'),
-                Tables\Columns\TextColumn::make('gotra_label')->visibleFrom('sm')->label('Gotra')->sortable(['gotra']),
-                Tables\Columns\TextColumn::make('family_count')->visibleFrom('sm')->label('Family')->state(fn (Member $record) => count($record->other_members ?? []))->alignEnd(),
+                Tables\Columns\TextColumn::make('gotra_label')->visibleFrom('2xl')->label('Gotra')->sortable(['gotra']),
+                Tables\Columns\TextColumn::make('family_count')->visibleFrom('2xl')->label('Family')->state(fn (Member $record) => count($record->other_members ?? []))->alignEnd(),
                 Tables\Columns\TextColumn::make('created_at')->visibleFrom('sm')->label('Applied')->since()->sortable(),
                 Tables\Columns\TextColumn::make('membership')->visibleFrom('sm')->badge()->color(fn (string $state) => $state === 'Not paid' ? 'gray' : 'success')
                     ->state(fn (Member $record) => ! $record->hasPaidMembership() ? 'Not paid' : ($record->membership_plan === 'lifetime' ? 'Lifetime' : 'Until '.Carbon::parse($record->membership_until)->format('j M Y'))),
@@ -130,7 +131,20 @@ class MemberResource extends Resource
                 Tables\Filters\SelectFilter::make('blood_group')->options(Member::BLOOD_GROUPS),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\Action::make('recordFee')
+                    ->label('Record fee')
+                    ->icon('heroicon-m-banknotes')
+                    ->color('success')
+                    ->visible(fn (Member $record) => $record->membership_plan !== 'lifetime')
+                    ->modalHeading(fn (Member $record) => "Record a fee from {$record->full_name}")
+                    ->modalDescription(fn (Member $record) => 'For cash, UPI or bank transfer. '.($record->hasPaidMembership() ? 'Now: annual member until '.Carbon::parse($record->membership_until)->format('j M Y').'.' : 'The member is marked as paid at once.'))
+                    ->modalSubmitActionLabel('Save and mark as paid')
+                    ->form(fn (Member $record) => [Forms\Components\Grid::make(2)->schema(MemberPaymentResource::feeFields(fn () => $record))])
+                    ->action(function (Member $record, array $data) {
+                        MemberPayment::recordOffline($record, $data);
+                        MemberPaymentResource::saved($record->refresh());
+                    }),
+                Tables\Actions\EditAction::make()->iconButton()->tooltip('Edit'),
                 Tables\Actions\Action::make('resetPassword')
                     ->label('Reset password')
                     ->icon('heroicon-m-key')

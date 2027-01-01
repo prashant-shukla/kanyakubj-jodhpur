@@ -7,6 +7,7 @@ use App\Models\Member;
 use App\Models\MemberPayment;
 use App\Support\Cashfree;
 use App\Support\Site;
+use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
@@ -32,19 +33,43 @@ class MemberPaymentResource extends Resource
     public static function form(Form $form): Form
     {
         return $form->columns(2)->schema([
-            Forms\Components\Select::make('member_id')->label('Member')->required()->columnSpanFull()->searchable()
-                ->getSearchResultsUsing(fn (string $search) => Member::where('is_active', true)
+            Forms\Components\Select::make('member_id')->label('Member')->required()->columnSpanFull()->searchable()->live()
+                ->getSearchResultsUsing(fn (string $search) => Member::query()
                     ->where(fn ($query) => $query->where('first_name', 'like', "%$search%")->orWhere('last_name', 'like', "%$search%")->orWhere('member_no', 'like', "%$search%")->orWhere('mobile', 'like', "%$search%"))
-                    ->limit(20)->get()->mapWithKeys(fn (Member $member) => [$member->id => "{$member->full_name} ({$member->member_no})"]))
+                    ->limit(20)->get()->mapWithKeys(fn (Member $member) => [$member->id => "{$member->full_name} ({$member->member_no})".($member->is_active ? '' : ', waiting for approval')]))
                 ->getOptionLabelUsing(fn ($value) => Member::find($value)?->full_name)
                 ->rule(fn () => fn ($attribute, $value, $fail) => Member::find($value)?->membership_plan === 'lifetime' ? $fail('This person is already a lifetime member.') : null),
+            ...self::feeFields(fn (Forms\Get $get) => Member::find($get('member_id'))),
+        ]);
+    }
+
+    /** Also used by the button in the members list. $member finds the person the fee is for. */
+    public static function feeFields(\Closure $member): array
+    {
+        return [
             Forms\Components\Select::make('plan')->options(MemberPayment::PLANS)->required()->live()
                 ->afterStateUpdated(fn ($state, Forms\Set $set) => $set('amount', $state ? Site::fee($state) : null)),
-            Forms\Components\TextInput::make('amount')->numeric()->minValue(1)->prefix('₹')->required(),
+            Forms\Components\TextInput::make('amount')->numeric()->minValue(1)->maxValue(999999)->prefix('₹')->required(),
             Forms\Components\Select::make('method')->label('Paid by')->options(array_diff_key(MemberPayment::METHODS, ['cashfree' => 1]))->default('cash')->required(),
-            Forms\Components\DatePicker::make('paid_at')->label('Paid on')->default(fn () => Site::now()->toDateString())->maxDate(fn () => Site::now()->toDateString())->required(),
+            Forms\Components\DatePicker::make('paid_at')->label('Paid on')->default(fn () => Site::now()->toDateString())->maxDate(fn () => Site::now()->toDateString())->required()
+                ->helperText('An annual membership runs for one year from this day, or from the end of the current one.'),
             Forms\Components\TextInput::make('reference')->label('Receipt or transaction number')->maxLength(255)->columnSpanFull(),
-        ]);
+            Forms\Components\Toggle::make('approve')->label('Also approve this member')->default(true)->columnSpanFull()
+                ->helperText('Still waiting for approval. Paid features open only for approved members.')
+                ->visible(fn (Forms\Get $get) => $member($get)?->is_active === false),
+        ];
+    }
+
+    public static function saved(Member $member): void
+    {
+        $paid = $member->isPaidMember();
+        $state = match (true) {
+            ! $member->hasPaidMembership() => 'This fee covers a year that is already over, so the membership is not active.',
+            ! $member->is_active => 'The fee counts, but paid features open only after you approve this member.',
+            $member->membership_plan === 'lifetime' => 'Lifetime member.',
+            default => 'Annual member until '.Carbon::parse($member->membership_until)->format('j M Y').'.',
+        };
+        Notification::make()->title("Fee recorded for {$member->full_name}")->body($state)->status($paid ? 'success' : 'warning')->send();
     }
 
     public static function table(Table $table): Table

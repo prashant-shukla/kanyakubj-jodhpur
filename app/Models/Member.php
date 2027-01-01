@@ -307,6 +307,18 @@ class Member extends Authenticatable
         ]);
     }
 
+    /** Keeps people from finding other cards by counting up the member ID. Depends on APP_KEY: a new key ends all printed QR codes. */
+    public function cardCode(): string
+    {
+        return substr(hash_hmac('sha256', "card:{$this->member_no}", config('app.key')), 0, 16);
+    }
+
+    /** What the QR code on the card opens. */
+    public function cardUrl(): string
+    {
+        return url("card/{$this->member_no}/{$this->cardCode()}");
+    }
+
     /** Back of the membership card. */
     public function cardBack(): array
     {

@@ -12,6 +12,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\MemberAccountController;
 use App\Http\Controllers\MemberAlertController;
+use App\Http\Controllers\MemberCardController;
 use App\Http\Controllers\MemberConnectController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\MemberDirectoryController;
@@ -43,6 +44,9 @@ Route::middleware(SetSiteLocale::class)->group(function () {
     Route::get('/members-details', [MemberController::class, 'members_details']);
     Route::get('/members-detail/{id}', [MemberController::class, 'members_detail'])->whereNumber('id');
     Route::view('/register', 'register');
+
+    // The QR code on membership cards. Printed cards carry this address, so it must not change.
+    Route::get('/card/{number}/{code}', MemberCardController::class)->middleware('throttle:60,1');
 
     // Business directory
     Route::get('/business', [BusinessController::class, 'index']);

@@ -174,6 +174,54 @@ class MembershipTest extends TestCase
         $this->get('/admin/member-payments')->assertOk()->assertSee('Ravi Test');
     }
 
+    public function test_admin_makes_any_member_paid_from_the_members_list(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $fee = ['plan' => 'annual', 'amount' => 501, 'method' => 'upi', 'paid_at' => '2027-01-09', 'reference' => 'UPI 42'];
+        Livewire::test(ListMembers::class)->callTableAction('recordFee', $this->member, $fee)->assertHasNoTableActionErrors()->assertNotified('Fee recorded for Ravi Test');
+        $this->assertSame(['paid', 'upi', 'UPI 42', '501.00'], array_values(MemberPayment::sole()->only('status', 'method', 'reference', 'amount')));
+        $this->assertSame('2028-01-08', substr($this->member->fresh()->membership_until, 0, 10));
+        $this->assertTrue($this->member->fresh()->isPaidMember());
+
+        // Applicants are approved in the same step, unless the admin switches that off.
+        foreach ([['9333333333', false], ['9444444444', true]] as [$mobile, $approve]) {
+            $new = Member::create(['first_name' => "New $mobile", 'last_name' => 'Test', 'dob' => '1980-03-05', 'mobile' => $mobile, 'gotra' => 'garg'])->refresh();
+            Livewire::test(ListMembers::class)->callTableAction('recordFee', $new, ['plan' => 'lifetime', 'amount' => 5100, 'approve' => $approve] + $fee)->assertHasNoTableActionErrors();
+            $this->assertSame([$approve, true], [$new->fresh()->isPaidMember(), $new->fresh()->hasPaidMembership()]);
+        }
+        Livewire::test(ListMembers::class)->assertTableActionHidden('recordFee', $new->fresh());
+
+        Livewire::test(ListMembers::class)->callTableAction('recordFee', $this->member, ['plan' => 'annual', 'amount' => 0, 'paid_at' => '2027-02-01'] + $fee)->assertHasTableActionErrors(['amount', 'paid_at']);
+        $this->assertSame(3, MemberPayment::count());
+    }
+
+    public function test_the_qr_code_on_the_card_shows_the_live_membership(): void
+    {
+        $url = $this->member->cardUrl();
+        $this->get('/account?lang=en')->assertSee('Scan to check this membership')->assertSee('viewBox="0 0 300 300"', false);
+        $this->assertStringContainsString($url, view('pdf.card', ['member' => $this->member, 'photo' => null, 'logo' => false, 'cropped' => false])->render());
+
+        // Whoever scans it is not logged in.
+        $this->app['auth']->forgetGuards();
+        $this->flushSession();
+        $see = fn () => $this->get("$url?lang=en")->assertOk()->assertHeader('X-Robots-Tag', 'noindex')->assertDontSee('9111111111')->assertDontSee('1980');
+        $see()->assertSee('No active paid membership')->assertSee('Approved member, fee not paid')->assertSee('Ravi Test');
+
+        $this->member->payments()->create(['plan' => 'annual', 'amount' => 501, 'status' => 'paid', 'paid_at' => now()]);
+        $this->member->refreshMembership();
+        $html = $see()->assertSee('Membership is valid')->assertSee('Annual member until 9 January 2028')->getContent();
+        $this->assertSame(0, preg_match('/.{0,80}[\x{0900}-\x{097F}]+.{0,80}/u', str_replace('हिन्दी', '', $html), $left), $left[0] ?? '');
+
+        $this->travelTo('2028-01-10 06:00:00');
+        $see()->assertDontSee('Membership is valid')->assertSee('Ended on 9 January 2028');
+
+        $this->member->update(['is_active' => false]);
+        $see()->assertSee('This card is not valid')->assertDontSee('Ravi');
+
+        $this->get('/card/'.$this->member->member_no.'/0000000000000000')->assertNotFound();
+        $this->get(str_replace($this->member->member_no, 'KKBJ-99999', $url))->assertNotFound();
+    }
+
     public function test_english_pages_have_no_hindi_left(): void
     {
         $payment = $this->member->payments()->create(['plan' => 'annual', 'amount' => 501, 'session_id' => 'x']);

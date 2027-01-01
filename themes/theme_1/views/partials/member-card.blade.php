@@ -27,11 +27,16 @@
     @unless ($member->is_active)<span class="stamp">{{ __('स्वीकृति लंबित') }}</span>@endunless
 </div>
 <div class="id-card back">
-    <dl>
-        @foreach ($back as $label => $value)
-            <div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>
-        @endforeach
-    </dl>
+    <div class="main">
+        <dl>
+            @foreach ($back as $label => $value)
+                <div><dt>{{ $label }}</dt><dd>{{ $value }}</dd></div>
+            @endforeach
+        </dl>
+        @if ($member->is_active)
+            <div class="scan" role="img" aria-label="{{ __('सदस्यता जाँचने के लिए स्कैन करें') }}">{!! Site::qr($member->cardUrl()) !!}<small>{{ __('सदस्यता जाँचने के लिए स्कैन करें') }}</small></div>
+        @endif
+    </div>
     <div class="contact">
         <b>{{ __('यह कार्ड मिलने पर कृपया समाज को लौटाएँ') }}</b>
         @if (Site::address())<small>{{ Site::address() }}</small>@endif

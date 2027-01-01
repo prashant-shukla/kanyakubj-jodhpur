@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Support\Site;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Hash;
 
-class Member extends Model
+class Member extends Authenticatable
 {
     use HasFactory;
 
@@ -58,9 +61,15 @@ class Member extends Model
 
     protected $guarded = [];
 
+    protected $hidden = ['password'];
+
+    /** There is no "remember me", so no token column. */
+    protected $rememberTokenName = '';
+
     protected $casts = [
         'other_members' => 'array',
         'is_active' => 'boolean',
+        'password' => 'hashed',
     ];
 
     protected static function booted(): void
@@ -70,6 +79,70 @@ class Member extends Model
             $member->avatar ??= '';
             $member->blood_group ??= '';
         });
+
+        // Built from the row id, so it is unique and never changes.
+        static::created(function (Member $member) {
+            $member->member_no = sprintf('KKBJ-%05d', $member->id);
+            $member->saveQuietly();
+        });
+    }
+
+    /** The date of birth as DDMMYYYY. It works until the member sets a password, and again after an admin reset. */
+    public function defaultPassword(): string
+    {
+        return Carbon::parse($this->dob)->format('dmY');
+    }
+
+    public function usesDefaultPassword(): bool
+    {
+        return $this->password === null;
+    }
+
+    public function passwordMatches(string $password): bool
+    {
+        return $this->usesDefaultPassword()
+            // 01/01/1980 and 01-01-1980 are accepted as well
+            ? hash_equals($this->defaultPassword(), preg_replace('/\D/', '', $password))
+            : Hash::check($password, $this->password);
+    }
+
+    /** Changes whenever the password does, so that open sessions can be ended. */
+    public function passwordStamp(): string
+    {
+        return hash('sha256', (string) $this->password);
+    }
+
+    /** Everything the member filled in about themselves, labelled, without the empty fields. Private: for the member only. */
+    public function details(): array
+    {
+        return array_filter([
+            __('सदस्य आईडी') => $this->member_no,
+            Site::label('जन्मतिथि / Date of Birth') => Site::date($this->dob),
+            Site::label('पिता का नाम / Father\'s Name') => $this->father_name,
+            Site::label('मोबाइल नंबर / Mobile') => $this->mobile,
+            Site::label('व्यवसाय / Occupation') => $this->occupation,
+            Site::label('गोत्र / Gotra') => Site::label($this->gotra_label),
+            Site::label('अस्पद / Aspad') => $this->aspad,
+            Site::label('ब्लड ग्रुप / Blood Group') => $this->blood_group,
+            Site::label('फोन नंबर (निवास) / Resident Phone') => $this->resident_phone,
+            Site::label('निवास पता / Residential Address') => $this->residential_address,
+            Site::label('कार्यालय पता / Office Address') => $this->office_address,
+            Site::label('फोन नंबर (कार्यालय) / Office Phone') => $this->office_phone,
+        ]);
+    }
+
+    /** The same for one entry of other_members. */
+    public static function familyDetails(array $person): array
+    {
+        return array_filter([
+            Site::label('मुखिया से संबंध / Relation with Head') => Site::label(self::RELATIONS[$person['relation'] ?? ''] ?? null),
+            Site::label('वैवाहिक स्थिति / Marital Status') => Site::label(self::MARITAL_STATUSES[$person['maritial_status'] ?? ''] ?? null),
+            Site::label('जन्मतिथि / Date of Birth') => Site::date($person['dob'] ?? null),
+            Site::label('शैक्षणिक योग्यता / Education') => $person['education_qualification'] ?? null,
+            Site::label('व्यवसाय / Occupation') => $person['occupation'] ?? null,
+            Site::label('ब्लड ग्रुप / Blood Group') => $person['blood_group'] ?? null,
+            Site::label('अन्य विवरण / Other Details') => $person['other'] ?? null,
+        ]);
     }
 
     public function getFullNameAttribute(): string

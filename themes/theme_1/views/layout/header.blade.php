@@ -26,6 +26,8 @@
             @endif
             @php $other = app()->isLocale('en') ? 'hi' : 'en'; @endphp
             <a class="lang" href="{{ request()->fullUrlWithQuery(['lang' => $other]) }}" lang="{{ $other }}" hreflang="{{ $other }}" translate="no">@svg('heroicon-o-language', 'ico') {{ $other === 'en' ? 'English' : 'हिन्दी' }}</a>
+            @php $loggedIn = auth('member')->check(); @endphp
+            <a class="lang account" href="{{ url($loggedIn ? 'account' : 'login') }}">@svg('heroicon-o-user-circle', 'ico') {{ $loggedIn ? __('मेरा खाता') : __('लॉगिन') }}</a>
             <div class="text-size" role="group" aria-label="{{ __('अक्षरों का आकार') }}" translate="no">
                 <button type="button" data-text-step="-1" aria-label="{{ __('अक्षर छोटे करें') }}">A−</button>
                 <button type="button" data-text-step="1" aria-label="{{ __('अक्षर बड़े करें') }}">A+</button>
@@ -51,6 +53,7 @@
                 @foreach ($links as $path => $label)
                     <li><a href="{{ url($path) }}" @if (request()->is($path, "$path/*")) aria-current="page" @endif>{{ $label }}</a></li>
                 @endforeach
+                <li class="phone-only"><a href="{{ url($loggedIn ? 'account' : 'login') }}" @if (request()->is('account*', 'login')) aria-current="page" @endif>{{ $loggedIn ? __('मेरा खाता') : __('सदस्य लॉगिन') }}</a></li>
             </ul>
             <div class="actions">
                 <button class="btn small ghost" type="button" data-open="donate">{{ __('दान करें') }}</button>

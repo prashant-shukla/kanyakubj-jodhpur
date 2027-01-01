@@ -133,6 +133,7 @@ h3 { font-size: 1.3rem; line-height: 1.45; }
 .dark .sun-ico { display: block; }
 #google_translate_element select, #google_translate_element .goog-te-gadget-simple { font-size: 1rem !important; border: 0 !important; border-radius: 4px; padding: 3px 8px !important; }
 .goog-te-gadget-icon, .VIpgJd-ZVi9od-ORHb-OEVmcd { display: none !important; }
+@media (min-width: 641px) { .nav .phone-only { display: none; } }
 @media (max-width: 1339px) {
     .menu-btn { display: grid; }
     .nav { display: none; position: absolute; inset: 100% 0 auto; background: var(--surface); border-bottom: 1px solid var(--line); box-shadow: 0 18px 30px -18px rgb(42 22 19 / .35); padding: 12px var(--gut) 22px; flex-direction: column; align-items: stretch; gap: 14px; max-height: calc(100dvh - 80px); overflow: auto; }
@@ -145,7 +146,7 @@ h3 { font-size: 1.3rem; line-height: 1.45; }
     .topbar .contact a + a, .topbar .reg { display: none; }
     .topbar .in { min-height: 36px; flex-wrap: wrap; }
     .topbar .tools { gap: 0; margin-right: -8px; }
-    .topbar .lang .ico { display: none; }
+    .topbar .lang .ico, .topbar .tools .account { display: none; }
     .brand { font-size: 1.075rem; }
     .brand img { width: 48px; height: 48px; }
 }
@@ -510,6 +511,12 @@ dialog .body { padding: 12px 26px 26px; }
 .dark .register .fi-fo-wizard-header-step-icon { color: var(--accent); }
 .dark .register .fi-btn-color-primary:hover { background: var(--deep); }
 .center { text-align: center; max-width: 40rem; margin-inline: auto; }
+.login-card { margin-top: 28px; padding: 22px 26px; text-align: left; background: var(--wash); border: 1px solid var(--line); border-radius: var(--r); }
+.login-card h2 { font-size: 1.4rem; margin-bottom: 8px; }
+.login-card dd { font-weight: 700; font-size: 1.125rem; }
+.login-card small { display: block; font-weight: 400; font-size: .9375rem; color: var(--muted); }
+.login-card p { margin-top: 16px; }
+.narrow { max-width: 30rem; margin-inline: auto; display: grid; gap: 20px; }
 .center .actions { justify-content: center; margin-top: 26px; }
 .center .big { width: 84px; height: 84px; color: var(--good); margin: 0 auto 14px; display: block; }
 

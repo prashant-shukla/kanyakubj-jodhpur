@@ -8,8 +8,10 @@ use App\Http\Controllers\EventRegistrationController;
 use App\Http\Controllers\FestivalController;
 use App\Http\Controllers\GalleryController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\MemberAccountController;
 use App\Http\Controllers\MemberController;
 use App\Http\Controllers\TributeController;
+use App\Http\Middleware\MemberLogin;
 use App\Http\Middleware\SetSiteLocale;
 use Illuminate\Support\Facades\Route;
 
@@ -27,7 +29,19 @@ Route::middleware(SetSiteLocale::class)->group(function () {
     Route::get('/members-details', [MemberController::class, 'members_details']);
     Route::get('/members-detail/{id}', [MemberController::class, 'members_detail'])->whereNumber('id');
     Route::view('/register', 'register');
-    Route::view('/registration-success', 'registration-success');
+    Route::get('/registration-success', [MemberAccountController::class, 'registered']);
+    Route::get('/registration-success/pdf', [MemberAccountController::class, 'registeredPdf'])->middleware('throttle:20,1');
+
+    // Member login
+    Route::get('/login', [MemberAccountController::class, 'loginForm'])->name('login');
+    Route::post('/login', [MemberAccountController::class, 'login'])->middleware('throttle:20,1');
+    Route::post('/logout', [MemberAccountController::class, 'logout']);
+    Route::middleware(MemberLogin::class)->group(function () {
+        Route::get('/account', [MemberAccountController::class, 'account']);
+        Route::get('/account/pdf', [MemberAccountController::class, 'accountPdf'])->middleware('throttle:20,1');
+        Route::get('/account/password', [MemberAccountController::class, 'passwordForm']);
+        Route::post('/account/password', [MemberAccountController::class, 'updatePassword'])->middleware('throttle:10,1');
+    });
 
     Route::get('/gallery', [GalleryController::class, 'index']);
     Route::get('/achievers', [AchieverController::class, 'index']);

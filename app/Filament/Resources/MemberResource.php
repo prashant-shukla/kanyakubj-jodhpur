@@ -6,6 +6,7 @@ use App\Filament\Resources\MemberResource\Pages;
 use App\Models\Member;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
@@ -42,6 +43,7 @@ class MemberResource extends Resource
             Forms\Components\Section::make('Status')
                 ->columns(1)
                 ->schema([
+                    Forms\Components\Placeholder::make('member_no')->label('Member ID')->content(fn (?Member $record) => $record?->member_no)->hiddenOn('create'),
                     Forms\Components\Toggle::make('is_active')->label('Approved')->helperText('Approved members are listed on the website with name, photo, gotra, aspad and occupation only.'),
                 ]),
             Forms\Components\Section::make('मुखिया / Head of family')
@@ -60,7 +62,7 @@ class MemberResource extends Resource
             Forms\Components\Section::make('संपर्क / Contact')
                 ->columns(3)
                 ->schema([
-                    Forms\Components\TextInput::make('mobile')->label('मोबाइल नंबर / Mobile')->tel()->required()->maxLength(20)->unique(ignoreRecord: true),
+                    Forms\Components\TextInput::make('mobile')->label('मोबाइल नंबर / Mobile')->tel()->required()->regex('/^[6-9]\d{9}$/')->validationMessages(['regex' => 'Enter a 10-digit mobile number.'])->helperText('10 digits. The member logs in with this number.')->unique(ignoreRecord: true),
                     Forms\Components\TextInput::make('resident_phone')->label('फोन (निवास) / Resident Phone')->tel()->maxLength(20),
                     Forms\Components\TextInput::make('office_phone')->label('फोन (कार्यालय) / Office Phone')->tel()->maxLength(20),
                     Forms\Components\Textarea::make('residential_address')->label('निवास पता / Residential Address')->rows(3)->columnSpanFull(),
@@ -102,9 +104,10 @@ class MemberResource extends Resource
                     ->defaultImageUrl(fn (Member $record) => 'data:image/svg+xml;base64,'.base64_encode('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44"><rect width="44" height="44" fill="#f6e3dc"/><text x="22" y="29" text-anchor="middle" font-size="18" fill="#8c1d18" font-family="sans-serif">'.e(grapheme_substr($record->first_name, 0, 1)).'</text></svg>')),
                 Tables\Columns\TextColumn::make('full_name')
                     ->label('Name')
-                    ->searchable(['first_name', 'last_name'])
+                    ->searchable(['first_name', 'last_name', 'member_no'])
                     ->sortable(['first_name', 'last_name'])
                     ->weight('semibold')
+                    ->description(fn (Member $record) => $record->member_no, position: 'above')
                     ->description(fn (Member $record) => $record->occupation),
                 Tables\Columns\TextColumn::make('mobile')->searchable()->copyable()->copyMessage('Number copied'),
                 Tables\Columns\TextColumn::make('gotra_label')->visibleFrom('sm')->label('Gotra')->sortable(['gotra']),
@@ -119,6 +122,19 @@ class MemberResource extends Resource
             ])
             ->actions([
                 Tables\Actions\EditAction::make(),
+                Tables\Actions\Action::make('resetPassword')
+                    ->label('Reset password')
+                    ->icon('heroicon-m-key')
+                    ->iconButton()
+                    ->tooltip('Reset password to date of birth')
+                    ->color('gray')
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (Member $record) => "Reset password for {$record->full_name}?")
+                    ->modalDescription('The password goes back to their date of birth (DDMMYYYY). They are logged out everywhere and must choose a new password at the next login.')
+                    ->action(function (Member $record) {
+                        $record->update(['password' => null]);
+                        Notification::make()->title("Password reset for {$record->full_name}")->body('They can log in with their date of birth as DDMMYYYY.')->success()->send();
+                    }),
                 Tables\Actions\DeleteAction::make()->iconButton(),
             ])
             ->bulkActions([

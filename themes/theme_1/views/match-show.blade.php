@@ -66,6 +66,7 @@
                             @endforeach
                         </div>
                     @endif
+                    @include('partials.match-gunas')
                 @endforeach
                 @if ($connected || $mine)
                     <h2 style="margin:8px 0">{{ __('संपर्क और जन्म विवरण') }}</h2>

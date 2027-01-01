@@ -1,6 +1,6 @@
 @extends('layout.main')
 @section('title', __('विवाह संबंध'))
-@php use App\Support\Site; use App\Models\MatchProfile; use App\Models\Member; @endphp
+@php use App\Support\Site; use App\Support\Gunas; use App\Models\MatchProfile; use App\Models\Member; @endphp
 
 @section('main-section')
     <section class="band">
@@ -12,7 +12,8 @@
             <h1 style="margin-bottom:16px">{{ __('विवाह संबंध') }}</h1>
             @include('partials.match-nav', ['at' => $f['list'] ?: 'all'])
             @if ($own->isEmpty())<p class="notice wait">@svg('heroicon-o-information-circle', 'ico') {{ __('रुचि भेजने के लिए पहले अपने परिवार की एक प्रोफ़ाइल बनाएँ और समिति से स्वीकृत करवाएँ।') }}</p>
-            @elseif (! $f['list'] && ! $for->preferences())<p class="notice wait">@svg('heroicon-o-light-bulb', 'ico') <span>{{ __(':name के लिए कैसा जीवनसाथी चाहिए, यह भरें। तब सबसे मेल खाती प्रोफ़ाइल पहले दिखेंगी।', ['name' => $for->first_name]) }} <a href="{{ url("account/matrimonial/{$for->id}/edit") }}#partner">{{ __('पसंद भरें') }}</a></span></p>@endif
+            @elseif (! $f['list'] && ! $for->preferences())<p class="notice wait">@svg('heroicon-o-light-bulb', 'ico') <span>{{ __(':name के लिए कैसा जीवनसाथी चाहिए, यह भरें। तब सबसे मेल खाती प्रोफ़ाइल पहले दिखेंगी।', ['name' => $for->first_name]) }} <a href="{{ url("account/matrimonial/{$for->id}/edit") }}#partner">{{ __('पसंद भरें') }}</a></span></p>
+            @elseif (! $f['list'] && ! $for->star())<p class="notice wait">@svg('heroicon-o-sparkles', 'ico') <span>{{ __(':name की राशि और नक्षत्र भरें, तब 36 गुणों का मिलान दिखेगा।', ['name' => $for->first_name]) }} <a href="{{ url("account/matrimonial/{$for->id}/edit") }}#kundali">{{ __('अभी भरें') }}</a></span></p>@endif
             @if (! $f['list'])
             <form class="match-search" action="{{ url('account/matrimonial') }}" role="search">
                 <div class="filter">
@@ -31,7 +32,7 @@
                     <label class="sr" for="q">{{ __('शहर, शिक्षा या व्यवसाय') }}</label>
                     <input class="select" id="q" name="q" type="search" value="{{ $f['q'] }}" placeholder="{{ __('शहर, शिक्षा या व्यवसाय') }}">
                     <label class="sr" for="sort">{{ __('क्रम') }}</label>
-                    <select class="select" id="sort" name="sort">@foreach (['best' => __('सबसे मेल खाती पहले'), 'new' => __('नई पहले'), 'young' => __('कम आयु पहले'), 'old' => __('अधिक आयु पहले')] as $key => $text)<option value="{{ $key }}" @selected($f['sort'] === $key)>{{ $text }}</option>@endforeach</select>
+                    <select class="select" id="sort" name="sort">@foreach (['best' => __('सबसे मेल खाती पहले'), 'guna' => __('अधिक गुण पहले'), 'new' => __('नई पहले'), 'young' => __('कम आयु पहले'), 'old' => __('अधिक आयु पहले')] as $key => $text)<option value="{{ $key }}" @selected($f['sort'] === $key)>{{ $text }}</option>@endforeach</select>
                     <button class="btn" type="submit">{{ __('खोजें') }}</button>
                 </div>
                 <details @if ($more) open @endif>
@@ -46,6 +47,7 @@
                         @endforeach
                         @if ($for)<label class="tick"><input type="checkbox" name="other_gotra" value="1" @checked($f['other_gotra'])> {{ __('समान गोत्र छोड़ें') }}</label>@endif
                         <label class="tick"><input type="checkbox" name="photo" value="1" @checked($f['photo'])> {{ __('केवल फ़ोटो वाली') }}</label>
+                        @if ($for?->star())<label class="tick"><input type="checkbox" name="guna" value="1" @checked($f['guna'])> {{ __('18 या अधिक गुण') }}</label>@endif
                     </div>
                 </details>
             </form>
@@ -71,6 +73,7 @@
                                     <b>{{ $profile->first_name }}, {{ $profile->age }}</b>
                                     <small>{{ collect([$profile->heightLabel(), Site::label(Member::GOTRAS[$profile->gotra] ?? '')])->filter()->implode(' · ') }}</small>
                                     <span>@svg('heroicon-o-academic-cap', 'ico') {{ $profile->education }}</span><span>@svg('heroicon-o-briefcase', 'ico') {{ $profile->occupation }}</span><span>@svg('heroicon-o-map-pin', 'ico') {{ $profile->city }}</span>
+                                    @if (($points = $gunas[$profile->id]) !== null)<span>@svg('heroicon-o-sparkles', 'ico') {{ __('गुण: :points / 36', ['points' => Gunas::show($points)]) }}</span>@endif
                                     @if ($for && $for->gotra === $profile->gotra)<i class="tag">{{ __('समान गोत्र') }}</i>@endif
                                 </span>
                             </a>

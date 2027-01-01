@@ -57,6 +57,40 @@ class MatrimonialTest extends TestCase
         $this->get("/matrimonial-photo/{$profile->id}")->assertNotFound();
     }
 
+    public function test_gunas_are_shown_sorted_and_filtered(): void
+    {
+        $own = $this->profile($this->ravi, ['first_name' => 'Aman', 'gender' => 'male', 'dob' => '1998-06-10', 'nakshatra' => 'pushya', 'rashi' => null]);
+        $good = $this->profile($this->asha, ['first_name' => 'Meera', 'nakshatra' => 'rohini', 'rashi' => 'vrishabh']);
+        $low = $this->profile($this->asha, ['first_name' => 'Radha', 'nakshatra' => 'anuradha', 'rashi' => 'vrishchik']);
+        $none = $this->profile($this->asha, ['first_name' => 'Gita', 'nakshatra' => 'krittika', 'rashi' => null]); // lies in two signs
+        $this->assertSame([27.0, null], [$own->gunas($good)['total'], $own->gunas($none)]);
+        $this->assertSame(27.0, $good->gunas($own)['total']);
+        $this->assertLessThan(18, $own->gunas($low)['total']);
+
+        $this->as($this->ravi)->get('/account/matrimonial?sort=guna&lang=en')->assertSeeInOrder(['Meera', 'Gunas: 27 / 36', 'Radha', 'Gita']);
+        $this->get('/account/matrimonial?guna=1')->assertSee('Meera')->assertDontSee('Radha')->assertDontSee('Gita');
+        $this->get("/account/matrimonial/{$good->id}?lang=en")->assertSee('Gunas with Aman: 27 / 36')->assertSee('Moon sign')->assertDontSee('Amount')
+            ->assertSee('Graha Maitri')->assertSee('0.5 / 5')->assertDontSee('dosha');
+        $this->get("/account/matrimonial/{$low->id}?lang=en")->assertSee('There is a Nadi dosha: both have the same Nadi.')->assertSee('This is below 18');
+        $this->get("/account/matrimonial/{$none->id}?lang=en")->assertSee('This family has not yet given');
+
+        $own->update(['nakshatra' => null]);
+        $this->get("/account/matrimonial/{$good->id}?lang=en")->assertSee('Add the moon sign and birth star of Aman');
+        $this->get('/account/matrimonial?guna=1')->assertSee('Radha');
+    }
+
+    public function test_star_and_sign_come_from_the_birth_time_and_must_agree(): void
+    {
+        $this->as($this->member('Unpaid', '9333333333', false))->post('/account/matrimonial/star', ['dob' => '1992-10-16', 'birth_time' => '08:30'])->assertRedirect('/account/matrimonial');
+
+        $this->as($this->asha)->postJson('/account/matrimonial/star', ['dob' => '1992-10-16', 'birth_time' => '08:30'])->assertOk()
+            ->assertJson(['rashi' => 'vrishabh', 'nakshatra' => 'rohini']);
+        $this->postJson('/account/matrimonial/star', ['dob' => '1992-10-16'])->assertUnprocessable();
+
+        $this->post('/account/matrimonial/new', $this->input(['rashi' => 'mesh', 'nakshatra' => 'rohini']))->assertSessionHasErrors('nakshatra');
+        $this->post('/account/matrimonial/new', $this->input(['rashi' => 'vrishabh', 'nakshatra' => 'rohini']))->assertSessionHasNoErrors();
+    }
+
     public function test_a_profile_waits_for_the_committee_and_again_after_changes(): void
     {
         $this->as($this->asha)->post('/account/matrimonial/new', $this->input(['photo' => UploadedFile::fake()->image('me.png', 2000, 1000), 'hide_photo' => '1', 'status' => 'approved']))

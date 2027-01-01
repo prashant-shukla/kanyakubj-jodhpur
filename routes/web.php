@@ -95,6 +95,7 @@ Route::middleware(SetSiteLocale::class)->group(function () {
             Route::get('/account/matrimonial/mine', [MatchController::class, 'mine']);
             Route::get('/account/matrimonial/new', [MatchController::class, 'form']);
             Route::post('/account/matrimonial/new', [MatchController::class, 'save'])->middleware('throttle:20,1');
+            Route::post('/account/matrimonial/star', [MatchController::class, 'star'])->middleware('throttle:30,1');
             Route::get('/account/matrimonial/{id}', [MatchController::class, 'show'])->whereNumber('id');
             Route::get('/account/matrimonial/{id}/edit', [MatchController::class, 'form'])->whereNumber('id');
             Route::post('/account/matrimonial/{id}/edit', [MatchController::class, 'save'])->whereNumber('id')->middleware('throttle:20,1');

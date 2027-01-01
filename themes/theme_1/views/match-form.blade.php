@@ -22,7 +22,12 @@
             @include('partials.match-field', ['name' => 'height', 'label' => __('कद'), 'options' => MatchProfile::heights()])
             @include('partials.match-field', ['name' => 'marital_status', 'label' => __('वैवाहिक स्थिति'), 'options' => MatchProfile::MARITAL, 'required' => true])
             @include('partials.match-field', ['name' => 'gotra', 'label' => __('गोत्र'), 'options' => Member::GOTRAS, 'required' => true])
-            @include('partials.match-field', ['name' => 'rashi', 'label' => __('राशि'), 'options' => MatchProfile::RASHI])
+            <div class="full" id="kundali">
+                <button class="btn ghost small" type="button" id="find-star" data-url="{{ url('account/matrimonial/star') }}" data-need="{{ __('पहले जन्मतिथि और जन्म समय भरें।') }}" data-done="{{ __('राशि और नक्षत्र भर दिए गए हैं। कुंडली हो तो मिला लें।') }}" data-unsure="{{ __('भर दिया गया है, पर जन्म राशि या नक्षत्र बदलने के समय के बहुत पास है। कुंडली से ज़रूर मिलाएँ।') }}" data-failed="{{ __('अभी नहीं निकल सका। कृपया स्वयं चुनें।') }}">@svg('heroicon-o-sparkles', 'ico') {{ __('जन्म समय से राशि और नक्षत्र निकालें') }}</button>
+                <small style="display:block;margin-top:6px">{{ __('केवल भारत में हुए जन्म के लिए। इनसे 36 गुणों का मिलान होता है।') }}</small>
+                <p id="star-note" role="status" style="margin:6px 0 0"></p>
+            </div>
+            @include('partials.match-field', ['name' => 'rashi', 'label' => __('जन्म राशि'), 'options' => MatchProfile::RASHI])
             @include('partials.match-field', ['name' => 'nakshatra', 'label' => __('नक्षत्र'), 'options' => MatchProfile::NAKSHATRA])
             @include('partials.match-field', ['name' => 'manglik', 'label' => __('मांगलिक'), 'options' => MatchProfile::MANGLIK])
             @include('partials.match-field', ['name' => 'city', 'label' => __('शहर'), 'required' => true])
@@ -99,5 +104,21 @@
             } catch (e) { /* the original files are sent */ }
             button.disabled = false;
         }));
+        document.getElementById('find-star').addEventListener('click', async ({ currentTarget: button }) => {
+            const form = button.form, note = document.getElementById('star-note'), field = (name) => form.elements[name];
+            if (!field('dob').value || !field('birth_time').value) { note.textContent = button.dataset.need; return; }
+            button.disabled = true;
+            try {
+                const body = new FormData();
+                for (const name of ['_token', 'dob', 'birth_time']) body.append(name, field(name).value.slice(0, name === 'birth_time' ? 5 : undefined));
+                const reply = await fetch(button.dataset.url, { method: 'POST', body, headers: { Accept: 'application/json' } });
+                if (!reply.ok) throw new Error(reply.status);
+                const found = await reply.json();
+                field('rashi').value = found.rashi;
+                field('nakshatra').value = found.nakshatra;
+                note.textContent = found.unsure ? button.dataset.unsure : button.dataset.done;
+            } catch (e) { note.textContent = button.dataset.failed; }
+            button.disabled = false;
+        });
     </script>
 @endsection

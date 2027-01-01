@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Models\Concerns\NeedsApproval;
+use App\Support\Gunas;
 use App\Support\MemberAlert;
 use App\Support\Site;
 use Carbon\Carbon;
@@ -175,7 +176,7 @@ class MatchProfile extends Model
             ],
             __('गोत्र और कुंडली') => [
                 __('गोत्र') => Site::label(Member::GOTRAS[$this->gotra] ?? $this->gotra),
-                __('राशि') => $label(self::RASHI, $this->rashi),
+                __('जन्म राशि') => $label(self::RASHI, $this->rashi),
                 __('नक्षत्र') => $label(self::NAKSHATRA, $this->nakshatra),
                 __('मांगलिक') => $label(self::MANGLIK, $this->manglik),
             ],
@@ -257,6 +258,45 @@ class MatchProfile extends Model
         return (int) round(100 * count(array_filter($checks)) / count($checks));
     }
 
+    /**
+     * Birth star and moon sign as numbers, when the family has given enough. Most stars lie in one sign, which then need
+     * not be given.
+     *
+     * @return ?array{star: int, sign: int, second: bool}
+     */
+    public function star(): ?array
+    {
+        $star = array_search($this->nakshatra, array_keys(self::NAKSHATRA), true);
+        if ($star === false) {
+            return null;
+        }
+        $signs = Gunas::signsOf($star);
+        $sign = $this->rashi ? array_search($this->rashi, array_keys(self::RASHI), true) : (count($signs) === 1 ? $signs[0] : false);
+        if (! in_array($sign, $signs, true)) {
+            return null;
+        }
+
+        // Two stars cross the middle of Dhanu and Makar. Without a birth time, the half that holds most of the star counts.
+        $second = ! ($star === 18 || ($star === 20 && $sign === 9));
+        if (in_array($star, [19, 21], true) && $this->birth_time) {
+            $born = Gunas::atBirth($this->dob, $this->birth_time);
+            $second = [$born['star'], $born['sign']] === [$star, $sign] ? $born['second'] : $second;
+        }
+
+        return compact('star', 'sign', 'second');
+    }
+
+    /** The 36 guna points with a candidate of the other side, or null when a star or sign is missing. */
+    public function gunas(self $other): ?array
+    {
+        [$groom, $bride] = $this->gender === 'male' ? [$this, $other] : [$other, $this];
+        if ($groom->gender === $bride->gender || ! ($a = $groom->star()) || ! ($b = $bride->star())) {
+            return null;
+        }
+
+        return Gunas::match($a, $b);
+    }
+
     /** @return array<string, string> every photo by a short key that changes with the file */
     public function photos(): array
     {
@@ -275,7 +315,7 @@ class MatchProfile extends Model
             __('वार्षिक आय') => ! $this->income,
             __('खान-पान') => ! $this->diet,
             __('मांगलिक') => ! $this->manglik,
-            __('राशि') => ! $this->rashi,
+            __('राशि और नक्षत्र') => ! $this->star(),
             __('उम्मीदवार के बारे में') => ! $this->about,
             __('परिवार के बारे में') => ! $this->family,
             __('जीवनसाथी की पसंद') => ! $this->preferences(),

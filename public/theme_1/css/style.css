@@ -699,6 +699,10 @@ dialog .body { padding: 12px 26px 26px; }
 .fits li { display: inline-flex; gap: 6px; align-items: center; color: var(--muted); }
 .fits li.yes { color: var(--good); }
 .fits li.no { color: var(--bad); }
+.gunas p { margin-top: 8px; }
+.gunas .dosh { color: var(--bad); }
+.gunas .record { margin-bottom: 12px; }
+.gunas small { display: block; margin-top: 8px; color: var(--muted); }
 .thumbs { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
 .thumbs img { display: block; width: 84px; height: 104px; object-fit: cover; border-radius: 8px; border: 2px solid var(--secondary); }
 .thumbs label span { display: flex; gap: 6px; align-items: center; font-weight: 400; margin-top: 4px; }

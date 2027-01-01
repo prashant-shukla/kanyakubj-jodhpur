@@ -88,9 +88,15 @@ class Panchang
     /** The moon's nakshatra, 1 = Ashwini to 27 = Revati. */
     public static function nakshatra(Carbon $at): int
     {
+        return (int) floor(self::moonLongitude($at) / (360 / 27)) + 1;
+    }
+
+    /** Degrees of the moon along the sidereal zodiac, from 0 at the start of Mesha. */
+    public static function moonLongitude(Carbon $at): float
+    {
         $time = (float) $at->timestamp;
 
-        return (int) floor(self::circle(self::moonPosition($time)[0] - self::ayanamsa($time)) / (360 / 27)) + 1;
+        return self::circle(self::moonPosition($time)[0] - self::ayanamsa($time));
     }
 
     /** The moment the sun enters a sidereal sign (0 = Mesha, 9 = Makara) within the 30 days after $from, if it does. */

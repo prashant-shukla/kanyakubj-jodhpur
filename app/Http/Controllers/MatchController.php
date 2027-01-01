@@ -7,6 +7,7 @@ use App\Models\MatchMark;
 use App\Models\MatchProfile;
 use App\Models\MatchReport;
 use App\Models\Member;
+use App\Support\Gunas;
 use App\Support\MemberAlert;
 use App\Support\MemberPdf;
 use App\Support\PrivatePhoto;
@@ -24,7 +25,7 @@ use Illuminate\Validation\Rule;
 /** The matrimonial section, for approved members with a paid membership. */
 class MatchController extends Controller
 {
-    private const SORTS = ['best', 'new', 'young', 'old'];
+    private const SORTS = ['best', 'guna', 'new', 'young', 'old'];
 
     public function index(Request $request)
     {
@@ -55,6 +56,7 @@ class MatchController extends Controller
             'q' => is_string($request->query('q')) ? trim($request->query('q')) : '',
             'other_gotra' => $request->boolean('other_gotra'),
             'photo' => $request->boolean('photo'),
+            'guna' => $request->boolean('guna'),
             'list' => $pick('list', ['saved' => 1, 'skipped' => 1]),
             'sort' => $pick('sort', array_flip(self::SORTS)) ?: 'best',
         ];
@@ -83,7 +85,12 @@ class MatchController extends Controller
 
         // Preferences of both sides are compared here, because the database cannot sort by that.
         $percent = $found->mapWithKeys(fn (MatchProfile $profile) => [$profile->id => $for && $for->gender !== $profile->gender ? $for->matchPercent($profile) : null]);
+        $gunas = $found->mapWithKeys(fn (MatchProfile $profile) => [$profile->id => $for?->gunas($profile)['total'] ?? null]);
+        if ($f['guna'] && ! $f['list'] && $for?->star()) {
+            $found = $found->filter(fn (MatchProfile $profile) => $gunas[$profile->id] >= Gunas::ENOUGH);
+        }
         $found = match ($f['sort']) {
+            'guna' => $found->sortByDesc(fn (MatchProfile $profile) => $gunas[$profile->id] ?? -1),
             'new' => $found,
             'young' => $found->sortByDesc('dob'),
             'old' => $found->sortBy('dob'),
@@ -93,8 +100,8 @@ class MatchController extends Controller
         $profiles = (new LengthAwarePaginator($found->forPage($page, 18)->values(), $found->count(), 18, $page, ['path' => $request->url()]))->withQueryString();
 
         return view('match-index', [
-            ...compact('me', 'own', 'for', 'profiles', 'percent', 'marks', 'f'),
-            'more' => (bool) array_filter(Arr::only($f, ['tall', 'short', 'level', 'work', 'marital', 'manglik', 'diet', 'photo'])),
+            ...compact('me', 'own', 'for', 'profiles', 'percent', 'gunas', 'marks', 'f'),
+            'more' => (bool) array_filter(Arr::only($f, ['tall', 'short', 'level', 'work', 'marital', 'manglik', 'diet', 'photo', 'guna'])),
             'saved' => MatchProfile::visibleTo($me)->whereIn('id', $marked('saved'))->count(),
             'skipped' => MatchProfile::visibleTo($me)->whereIn('id', $marked('skipped'))->count(),
         ]);
@@ -189,7 +196,13 @@ class MatchController extends Controller
             'diet' => $choice(MatchProfile::DIET),
             'habits' => $choice(MatchProfile::HABITS),
             'rashi' => $choice(MatchProfile::RASHI),
-            'nakshatra' => $choice(MatchProfile::NAKSHATRA),
+            'nakshatra' => [...$choice(MatchProfile::NAKSHATRA), function ($attribute, $value, $fail) use ($request) {
+                $star = array_search($value, array_keys(MatchProfile::NAKSHATRA), true);
+                $sign = array_search($request->input('rashi'), array_keys(MatchProfile::RASHI), true);
+                if ($star !== false && $sign !== false && ! in_array($sign, Gunas::signsOf($star), true)) {
+                    $fail(__('यह नक्षत्र चुनी गई राशि में नहीं आता। कृपया कुंडली से मिलाएँ।'));
+                }
+            }],
             'native_place' => ['nullable', 'string', 'max:100', $clean],
             'father_occupation' => ['nullable', 'string', 'max:200', $clean],
             'mother_occupation' => ['nullable', 'string', 'max:200', $clean],
@@ -239,6 +252,20 @@ class MatchController extends Controller
         Storage::disk('local')->delete(array_values(array_diff($old, $profile->photos())));
 
         return redirect('/account/matrimonial/mine')->with('success', $profile->status === 'pending' ? __('प्रोफ़ाइल समिति के पास भेज दी गई है। स्वीकृति के बाद दूसरे परिवारों को दिखेगी।') : __('आपकी पसंद सहेज ली गई है।'));
+    }
+
+    /** Moon sign and star from the birth date and time on the form. The family checks them before sending. */
+    public function star(Request $request)
+    {
+        $this->paid();
+        $data = $request->validate(['dob' => 'required|date_format:Y-m-d|after:1920-01-01|before:tomorrow', 'birth_time' => 'required|date_format:H:i']);
+        $born = Gunas::atBirth($data['dob'], $data['birth_time']);
+
+        return response()->json([
+            'rashi' => array_keys(MatchProfile::RASHI)[$born['sign']],
+            'nakshatra' => array_keys(MatchProfile::NAKSHATRA)[$born['star']],
+            'unsure' => $born['unsure'],
+        ]);
     }
 
     /** Hide for a while, show again, mark as settled, or delete. */

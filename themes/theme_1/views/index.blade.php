@@ -27,6 +27,7 @@
 
     <nav class="quick" aria-label="{{ __('मुख्य सेवाएँ') }}">
         <a href="{{ url('register') }}">@svg('heroicon-o-user-plus') {{ __('सदस्य बनें') }}</a>
+        <a href="{{ url('members-details') }}">@svg('heroicon-o-users') {{ __('सदस्य सूची') }}</a>
         <a href="{{ url('events') }}">@svg('heroicon-o-calendar-days') {{ __('कार्यक्रम') }}</a>
         <a href="{{ url('festivals') }}">@svg('heroicon-o-sparkles') {{ __('व्रत-त्योहार') }}</a>
         <a href="{{ url('gallery') }}">@svg('heroicon-o-photo') {{ __('गैलरी') }}</a>
